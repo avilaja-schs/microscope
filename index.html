@@ -440,6 +440,10 @@ const PARTS = {
     en:["Light source","The LED light in the black ridged cover on the base.","It shines light up through the stage opening and the slide.","Which part makes the light you need to see the slide?"],
     es:["Fuente de luz","La luz LED dentro de la cubierta negra con rayas sobre la base.","Ilumina hacia arriba a través de la abertura de la platina y el portaobjetos.","¿Qué parte produce la luz que necesitas para ver el portaobjetos?"],
     vi:["Nguồn sáng (đèn)","Đèn LED trong nắp đen có rãnh trên đế.","Nó chiếu ánh sáng lên qua lỗ bàn kính và lam kính.","Bộ phận nào tạo ra ánh sáng để bạn nhìn thấy lam kính?"] },
+  power: {
+    en:["Power switch","The small button on top of the base, right in front of the light.","Press it to turn the light on or off.","Which part do you use to turn on the light?"],
+    es:["Interruptor de encendido","El botón pequeño encima de la base, justo delante de la luz.","Presiónalo para encender o apagar la luz.","¿Qué parte usas para encender la luz?"],
+    vi:["Công tắc nguồn","Nút nhỏ trên mặt đế kính, ngay phía trước đèn.","Nhấn nó để bật hoặc tắt đèn.","Bạn dùng bộ phận nào để bật đèn?"] },
   base: {
     en:["Base","The heavy bottom of the microscope.","It holds the microscope steady. Put your other hand under the base when you carry it.","Which part do you hold from underneath when you carry the microscope?"],
     es:["Base","La parte de abajo, pesada, del microscopio.","Mantiene el microscopio firme. Pon tu otra mano debajo de la base cuando lo cargues.","¿Qué parte sostienes por debajo cuando cargas el microscopio?"],
@@ -451,7 +455,7 @@ const PART_IDS = Object.keys(PARTS);
    E = all three objective lenses (same job). To change the order, just move the lines. */
 const EXPLORE_ORDER = [
   ["eyepiece"], ["tube"], ["head"], ["nosepiece"], ["obj4","obj10","obj40"], ["arm"], ["stage"], ["clips"],
-  ["opening"], ["diaphragm"], ["light"], ["coarse"], ["fine"], ["base"],
+  ["opening"], ["diaphragm"], ["power"], ["light"], ["coarse"], ["fine"], ["base"],
 ];
 const OBJ_GROUP = {
   en:{ name:"Objective lenses", what:"Three lenses on the nosepiece, closest to the slide:", lines:["4× low power — red","10× medium power — yellow","40× high power — blue"], job:"All three do the same job: they magnify the specimen. Turn the nosepiece to switch lenses. Always start with 4×." },
@@ -575,7 +579,7 @@ const T = {
    Students DO each step on the 3D microscope. Each step has a title, detail lines (d), and
    tap = the parts to tap, in order, with what each tap does to the model. The next step appears only after this one is done. */
 const STEPS = [
-  { tap:[["light","lightOn"]],
+  { tap:[["power","lightOn"]],
     en:"Turn on the light", es:"Enciende la luz", vi:"Bật đèn",
     d:{ en:[], es:[], vi:[] } },
   { tap:[["obj4","obj0"]],
@@ -613,7 +617,7 @@ const STEPS = [
     d:{ en:["Rotate to the blue 40× lens.","Use fine focus only."],
         es:["Gira al lente azul de 40×.","Usa solo el enfoque fino."],
         vi:["Xoay sang vật kính xanh dương 40×.","Chỉ dùng ốc vi cấp."] } },
-  { tap:[["obj4","obj0"],["light","lightOff"],["coarse","stageDown"],["clips","slideOff"]], list:true,
+  { tap:[["obj4","obj0"],["power","lightOff"],["coarse","stageDown"],["clips","slideOff"]], list:true,
     en:"Clean up", es:"Limpia y guarda", vi:"Dọn dẹp",
     d:{ en:["Switch back to low power (red, 4×)","Turn off the light","Lower the stage","Remove the slide","Leave the microscope neat and ready for the next person"],
         es:["Regresa al aumento bajo (rojo, 4×)","Apaga la luz","Baja la platina","Quita el portaobjetos","Deja el microscopio ordenado y listo para la próxima persona"],
@@ -865,7 +869,7 @@ const WT = {
     bubbles:"Air bubbles got trapped! Under the microscope they look like circles with thick dark edges. Lift the cover slip and try again.", liftOff:"Lift it off",
     slideReady:"Your slide is ready!", toStage:"Put it on the microscope",
     mountTitle:"Put the slide on the microscope",
-    m1:"Clip the slide under the stage clips, with the sample over the stage opening.", m2:"Turn on the light.",
+    m1:"Clip the slide under the stage clips, with the sample over the stage opening.", m2:"Turn on the light with the power switch.",
     m3:"Turn the 4× objective into place. Always start on low power.", m4:"Look through the eyepiece.",
     lookBtn:"👁 Look through the eyepiece", back3d:"Back to the 3D microscope", otherSpec:"Choose another specimen", startOver:"Start this slide over",
     viewing:"{s} · {p} total", focusKnob:"Focus knob",
@@ -921,7 +925,7 @@ const WT = {
     bubbles:"¡Quedaron burbujas de aire atrapadas! Bajo el microscopio se ven como círculos con borde grueso y oscuro. Levanta el cubreobjetos e inténtalo otra vez.", liftOff:"Levantarlo",
     slideReady:"¡Tu portaobjetos está listo!", toStage:"Ponlo en el microscopio",
     mountTitle:"Pon el portaobjetos en el microscopio",
-    m1:"Sujeta el portaobjetos con las pinzas, con la muestra sobre la abertura de la platina.", m2:"Enciende la luz.",
+    m1:"Sujeta el portaobjetos con las pinzas, con la muestra sobre la abertura de la platina.", m2:"Enciende la luz con el interruptor.",
     m3:"Gira el objetivo de 4× a su lugar. Siempre empieza con poco aumento.", m4:"Mira por el ocular.",
     lookBtn:"👁 Mirar por el ocular", back3d:"Volver al microscopio 3D", otherSpec:"Elegir otra muestra", startOver:"Empezar este portaobjetos otra vez",
     viewing:"{s} · {p} en total", focusKnob:"Perilla de enfoque",
@@ -976,7 +980,7 @@ const WT = {
     bubbles:"Bọt khí bị kẹt lại! Dưới kính hiển vi, bọt khí trông như vòng tròn viền dày, sẫm màu. Nhấc lá kính lên và thử lại.", liftOff:"Nhấc ra",
     slideReady:"Tiêu bản của em đã xong!", toStage:"Đặt lên kính hiển vi",
     mountTitle:"Đặt tiêu bản lên kính hiển vi",
-    m1:"Kẹp lam kính dưới kẹp giữ, sao cho mẫu nằm trên lỗ bàn kính.", m2:"Bật đèn.",
+    m1:"Kẹp lam kính dưới kẹp giữ, sao cho mẫu nằm trên lỗ bàn kính.", m2:"Bật đèn bằng công tắc nguồn.",
     m3:"Xoay vật kính 4× vào đúng chỗ. Luôn bắt đầu ở độ phóng đại thấp.", m4:"Nhìn qua thị kính.",
     lookBtn:"👁 Nhìn qua thị kính", back3d:"Quay lại kính hiển vi 3D", otherSpec:"Chọn mẫu vật khác", startOver:"Làm lại tiêu bản này",
     viewing:"{s} · tổng {p}", focusKnob:"Núm chỉnh tiêu cự",
@@ -1150,8 +1154,11 @@ const Scope = (function(){
     // ---- BASE: grey bottom + white top ----
     mesh(flatSlab(roundRect(13.4, 17.4, 2.6), 1.2, .25), M.grey, "base", root).position.set(0, 0.25, 0.5);
     mesh(flatSlab(roundRect(12.6, 16.6, 2.4), 0.9, .4), M.white, "base", root).position.set(0, 1.55, 0.5);
-    // a little grip groove on the front of the base (like the photo)
+    // grip groove on the front of the base (decoration, part of the base)
     const groove = mesh(new THREE.BoxGeometry(4, .35, .3), M.black, "base", root); groove.position.set(-2.5, 1.1, 9.15);
+    // POWER SWITCH: small oval push button on TOP of the base, centered right in front of the light (Jaime)
+    const powerRing = mesh(new THREE.CylinderGeometry(.78, .82, .14, 32), M.grey, "power", root); powerRing.scale.set(1.45, 1, 1); powerRing.position.set(0, 2.9, 6.3);
+    const powerWheel = mesh(new THREE.CylinderGeometry(.6, .66, .32, 32), M.matte, "power", root); powerWheel.scale.set(1.45, 1, 1); powerWheel.position.set(0, 3.02, 6.3);
 
     // ---- LIGHT: ridged black housing with the LED lens on top ----
     const lampPts = [[2.3,0],[2.3,.25],[2.22,1.2],[2.0,1.75],[1.55,2.1],[1.2,2.2],[0,2.2]].map(([r,y]) => new THREE.Vector2(r, y));
@@ -1299,6 +1306,7 @@ const Scope = (function(){
       coarse:    [anchor(knobs[0], -.75, 2.2, 0), anchor(knobs[1], .75, 2.2, 0)],
       fine:      [anchor(knobs[0], -1.9, 0, 0), anchor(knobs[1], 1.9, 0, 0)],
       light:     [anchor(lamp, -1.6, 1.4, 1.0), anchor(lamp, 1.6, 1.4, 1.0)],
+      power:     [anchor(root, 0, 3.05, 6.3)],
       base:      [anchor(root, -4.5, 2.0, 7.6), anchor(root, 4.5, 2.0, 7.6)],
     };
 
@@ -1364,6 +1372,7 @@ const Scope = (function(){
     handArm.visible = handBase.visible = false;
     S.hands = { arm:{ g:handArm, from:new THREE.Vector3(0, 0, -6), p:0, on:false }, base:{ g:handBase, from:new THREE.Vector3(-6, -1, 0), p:0, on:false } };
 
+    S.powerWheel = powerWheel;
     Object.assign(S, { renderer, scene, camera, root, nose, turret, objectives, stage, disc, slide, beam, beamMat, glowMat, lensMat, knobs, HOLE, holeSizes, meshesByPart, pickables });
     return S;
   }
@@ -1398,6 +1407,7 @@ const Scope = (function(){
     // light: lens glows, beam shines up from the lamp to the stage, opening glows (dimmer for small disc holes)
     const holeK = 0.35 + 0.65 * (S.holeSizes[st.disc] / .55);
     S.lensMat.emissiveIntensity = cur.light * 2.2;
+    if (S.powerWheel) S.powerWheel.position.y = 3.02 - cur.light * .1;   // the power button sits pressed in while the light is on
     S.beamMat.opacity = cur.light * .09 * holeK;
     S.glowMat.opacity = cur.light * .95 * holeK;
     const bottom = 5.1, top = y - .3;
@@ -1912,7 +1922,7 @@ const VIEWS = {
   obj4:{ th:-50, ph:86, r:38, ty:16 }, obj10:{ th:-50, ph:86, r:38, ty:16 }, obj40:{ th:-50, ph:86, r:38, ty:16 },
   stage:{ th:-30, ph:58, r:48, ty:11 },      clips:{ th:-15, ph:45, r:42, ty:12 },  opening:{ th:0, ph:40, r:42, ty:12 },
   diaphragm:{ th:70, ph:95, r:42, ty:10 },   coarse:{ th:-90, ph:86, r:44, ty:9 }, fine:{ th:-90, ph:90, r:38, ty:8 },
-  light:{ th:15, ph:96, r:44, ty:6 },        base:{ th:-35, ph:80, r:55, ty:6 },
+  light:{ th:15, ph:96, r:44, ty:6 }, power:{ th:0, ph:62, r:40, ty:4 },        base:{ th:-35, ph:80, r:55, ty:6 },
 };
 const cam = Object.assign({}, HOME), goal = Object.assign({}, HOME);
 function lookAt(v){ if (!v) return; const d = ((v.th - goal.th) % 360 + 540) % 360 - 180; goal.th += d; goal.ph = v.ph; goal.r = v.r; goal.ty = v.ty; }
@@ -2146,7 +2156,7 @@ function tryItHTML(id){
   if (!S) return "";
   const st = S.state, b = [];
   const objIds = ["nosepiece","obj4","obj10","obj40"];
-  if (id === "light") b.push(`<button class="btn" data-do="lightToggle">${esc(st.light ? t("lightOff") : t("lightOn"))}</button>`);
+  if (id === "light" || id === "power") b.push(`<button class="btn" data-do="lightToggle">${esc(st.light ? t("lightOff") : t("lightOn"))}</button>`);
   if (objIds.includes(id)) OBJ.forEach((o, k) => b.push(`<button class="btn ${st.obj === k ? "" : "ghost"}" data-do="obj${k}" aria-pressed="${st.obj === k}">${esc(t("turnTo", { x:o.power + "×" }))}</button>`));
   if (id === "coarse" || id === "stage") b.push(`<button class="btn ghost" data-do="coarseUp">${esc(t("coarseUp"))}</button><button class="btn ghost" data-do="coarseDown">${esc(t("coarseDown"))}</button>`);
   if (id === "fine") b.push(`<button class="btn ghost" data-do="fineUp">${esc(t("fineUp"))}</button><button class="btn ghost" data-do="fineDown">${esc(t("fineDown"))}</button>`);
@@ -2373,7 +2383,7 @@ function howTap(id){
 }
 // A gloved helper hand reaches in and does the action (the model changes when the finger touches the part).
 // Pokes buttons/clips; twists knobs, the nosepiece and the disc. Without 3D or with reduced motion, it just happens.
-const TWIST = ["obj4","obj10","obj40","nosepiece","coarse","fine","diaphragm"];
+const TWIST = ["obj4","obj10","obj40","nosepiece","coarse","fine","diaphragm"];   // the power button gets a poke
 function handDo(part, act){
   const carry = act === "handArm" || act === "handBase";
   if (!S || reduced || carry || !S.anchors[part]){ doAction(act); return; }
@@ -2773,7 +2783,7 @@ function mountDo(k){
   if (k !== W.mount) return;
   const st = M.S && M.S.state;
   if (k === 0 && st){ M.lookAt(M.VIEWS.clips); M.handDo("clips", "slideOn"); }
-  if (k === 1 && st){ M.lookAt(M.VIEWS.light); M.handDo("light", "lightOn"); }
+  if (k === 1 && st){ M.lookAt(M.VIEWS.power); M.handDo("power", "lightOn"); }
   if (k === 2 && M.S){ M.lookAt(M.VIEWS.obj4); M.handDo("obj4", "obj0"); }
   W.mount++;
   if (k === 3){ W.stage = "view"; W.part = null; setOverlay("eye"); }
