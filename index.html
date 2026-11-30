@@ -116,6 +116,23 @@ button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid 
 .pin.badpick,.over.testmode .pin.badpick{--c:#ef4444;--rim:#ffffff;--core:#ffffff}
 .pin.hint{--c:#fde047;--core:#0a7584;--rim:#0a7584;--pulse:#e0a100}
 .pin.hint::before{animation-duration:1.2s}
+/* Explore: lettered dots. Learned letters turn teal; the NEXT letter pulses yellow. */
+.pin.lettered i{width:calc(var(--dot) * 1.6);height:calc(var(--dot) * 1.6);display:grid;place-items:center;background:#ffffff;box-shadow:0 0 0 3px #0a7584, 0 1px 4px rgba(0,0,0,.35)}
+.pin.lettered i b{font:800 calc(var(--dot) * .9)/1 var(--f-body);color:#14252f}
+.pin.lettered::before{display:none}
+.pin.lettered.nextl::before{display:block;border-color:#e0a100}
+.pin.lettered.nextl i{background:#fde047}
+.pin.lettered.learned i{background:#0a7584}
+.pin.lettered.learned i b{color:#ffffff}
+.pin.lettered.sel i{background:#fde047;box-shadow:0 0 0 3px #14252f}
+.pin.lettered.sel i b{color:#14252f}
+.pin.lettered.badpick i{background:#ef4444}
+.exletter{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:#0a7584;color:#fff;font-size:.8em;vertical-align:middle}
+.objlist{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.objlist li{display:flex;gap:8px;align-items:center;font-weight:700}
+.objlist .band{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.35);flex:none}
+.exletters button b{font-weight:800}
+.exletters button.nextl{border-color:#e0a100;background:#fff4cc;color:#3a2a00}
 .lab{position:absolute;left:0;top:0;z-index:3;background:#14252f;color:#fff;font:700 clamp(.66rem,2.1cqw,.85rem)/1.15 var(--f-body);padding:.3em .55em;border-radius:6px;white-space:nowrap;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .lab.sel{background:#ffd23f;color:#14252f}
 .lab.good{background:#1f9d55;color:#fff} .lab.bad{background:#b3261e;color:#fff}
@@ -207,6 +224,36 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%
 .field{display:flex;flex-direction:column;gap:4px}
 .field label{font-weight:700}
 .field input{font:inherit;padding:9px 11px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+/* How to use: the big green "Next step →" button (pulses gently so students notice it) */
+.nextbig{width:100%;min-height:58px;border:0;border-radius:14px;background:#1f8a4c;color:#fff;font:inherit;font-size:1.2rem;font-weight:800;
+  letter-spacing:.01em;cursor:pointer;box-shadow:0 4px 0 #14603a, 0 0 0 0 rgba(31,138,76,.55);animation:nextpulse 1.8s ease-out infinite}
+.nextbig:hover{background:#23a058}
+.nextbig:focus-visible{outline:3px solid #ffd23f;outline-offset:3px}
+@keyframes nextpulse{0%{box-shadow:0 4px 0 #14603a, 0 0 0 0 rgba(31,138,76,.55)}70%{box-shadow:0 4px 0 #14603a, 0 0 0 14px rgba(31,138,76,0)}100%{box-shadow:0 4px 0 #14603a, 0 0 0 0 rgba(31,138,76,0)}}
+.nextbig.float{position:absolute;z-index:9;left:50%;top:14px;transform:translateX(-50%);width:auto;padding:0 28px}   /* top of the 3D view */
+@media (prefers-reduced-motion: reduce){ .nextbig{animation:none} }
+/* Wet mount: cover slip choice drawn from the side so the difference is easy to see */
+.coverpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%;max-width:760px}
+.coverpick button{border:3px solid #9fb0aa;background:#f7faf9;border-radius:14px;padding:14px 10px;font-size:1.1rem;display:flex;flex-direction:column;align-items:center;gap:6px;
+  font:inherit;font-weight:800;font-size:1rem;color:#14252f;cursor:pointer;line-height:1.2;text-align:center}
+.coverpick button:hover,.coverpick button:focus-visible{border-color:#0e7c86;background:#e6f4f5}
+.coverpick svg,.sideview svg{width:100%;height:auto;display:block}
+.sideview{width:100%;max-width:760px;font-size:1.2rem;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:800;font-size:1.1rem;color:#14252f}
+.sideview .ok{color:#1f8a4c} .sideview .bad{color:#b3261e}
+.sideview .slip45{transform-box:view-box;transform-origin:92px 104px;transform:rotate(-45deg);transition:transform 1.5s ease-in-out}
+.sideview.go .slip45{transform:rotate(0deg)}
+.sideview .slipflat{transform:translateY(-62px);transition:transform .45s cubic-bezier(.5,0,1,1)}
+.sideview.go .slipflat{transform:none}
+.sideview .film{transform-box:fill-box;transform-origin:50% 100%;transition:transform 1.5s ease-in-out}
+.sideview.go .film{transform:scale(1.25,.3)}
+.sideview.flat.go .film{transition-duration:.45s}
+.sideview .bub{opacity:0;transition:opacity .3s .45s}
+.sideview.go .bub{opacity:1}
+.sideview .res{opacity:0;transition:opacity .3s 1.3s}
+.sideview.flat .res{transition-delay:.6s}
+.sideview.go .res{opacity:1}
+@media (prefers-reduced-motion: reduce){ .sideview *{transition:none!important} }
+.snapbox{border:2px dashed var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
 .copy-preview{display:block;max-width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:8px}
 /* While TEST PREP is on, the activity turns TEST PREP yellow (tray, panel, buttons) */
 body.prepmode .tray{background:var(--prep-tray)}
@@ -233,7 +280,20 @@ body.prepmode .panel .speak{border-color:#e0b43a}
 @media (prefers-reduced-motion: reduce){ .tool.shake{animation:none} }
 /* ---- Wet mount: looking through the eyepiece ---- */
 .eyebox{position:absolute;inset:0;z-index:8;background:#0b0f12;display:grid;place-items:center;container-type:size}
-.eyebox canvas{width:min(96cqw,96cqh);height:min(96cqw,96cqh);border-radius:50%;touch-action:none;cursor:grab;box-shadow:0 0 0 8px #1b1d20}
+.eyewrap{position:relative;width:min(96cqw,96cqh);height:min(96cqw,96cqh);border-radius:50%;overflow:hidden;box-shadow:0 0 0 8px #1b1d20;isolation:isolate;background:#050607}
+.eyewrap canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab;will-change:filter}
+/* dark edge like a real eyepiece (drawn on top, never blurred) */
+.eyewrap::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(circle, rgba(0,0,0,0) 76%, rgba(0,0,0,.5) 100%)}
+/* The focus knob drawn next to the eyepiece view: black ridged ring = coarse, blue center = fine. Drag up/down to turn. */
+.knobs{position:absolute;right:max(10px,2cqw);bottom:max(10px,2cqh);z-index:3;display:flex;flex-direction:column;align-items:center;gap:4px;
+  color:#fff;font-size:.78rem;font-weight:700;text-align:center;line-height:1.15;user-select:none;-webkit-user-select:none;
+  background:rgba(20,26,30,.72);border-radius:14px;padding:8px 8px 6px}
+.knobs svg{width:clamp(96px,22cqmin,150px);height:auto;touch-action:none;cursor:ns-resize;display:block}
+.knobs svg .ring{cursor:ns-resize}
+.knobs .klab{display:flex;gap:10px}
+.knobs .klab span{display:inline-flex;align-items:center;gap:4px}
+.knobs .klab i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.knobs.warn svg .ringfill{fill:#7a1d16}
 .eyepins{position:absolute;inset:0;pointer-events:none;--dot:18px;--ps:40px}
 .speclist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .speclist button{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px;text-align:left;min-height:64px;display:flex;flex-direction:column;gap:2px}
@@ -284,7 +344,7 @@ body.prepmode .panel .speak{border-color:#e0b43a}
         <div class="over" id="pins"></div>
         <div class="nogl" id="nogl" hidden></div>
         <div class="bench" id="bench" hidden></div>
-        <div class="eyebox" id="eyebox" hidden><canvas id="eyebig" role="img"></canvas><div class="eyepins" id="eyepins"></div></div>
+        <div class="eyebox" id="eyebox" hidden><div class="eyewrap"><canvas id="eyebig" role="img"></canvas></div><div class="eyepins" id="eyepins"></div></div>
       </div>
       <div class="viewctl" id="viewctl">
         <button data-act="left">⟲</button><button data-act="right">⟳</button>
@@ -340,17 +400,17 @@ const PARTS = {
     es:["Revólver","La parte debajo del cabezal que sostiene los tres objetivos.","Gíralo para cambiar de objetivo. Hace clic cuando el lente está en su lugar.","¿Qué parte giras para cambiar de objetivo?"],
     vi:["Mâm vật kính (ổ xoay)","Bộ phận dưới đầu kính giữ ba vật kính.","Xoay nó để đổi vật kính. Nó kêu tách khi vật kính vào đúng chỗ.","Bạn xoay bộ phận nào để đổi vật kính?"] },
   obj4: {
-    en:["Scanning objective (4×)","The shortest objective lens. It has a red band and magnifies 4×.","Always start with this lens. It shows the biggest area of the slide.","Which objective lens should you always start with?"],
-    es:["Objetivo de búsqueda (4×)","El objetivo más corto. Tiene una banda roja y aumenta 4×.","Siempre empieza con este lente. Muestra el área más grande del portaobjetos.","¿Con qué objetivo debes empezar siempre?"],
-    vi:["Vật kính quét (4×)","Vật kính ngắn nhất. Nó có vạch đỏ và phóng đại 4×.","Luôn bắt đầu với vật kính này. Nó cho thấy vùng lam kính lớn nhất.","Bạn luôn phải bắt đầu với vật kính nào?"] },
+    en:["Low-power objective (4×, red)","The shortest objective lens. It has a red band and magnifies 4×.","Always start with this lens. It shows the biggest area of the slide.","Which objective lens should you always start with?"],
+    es:["Objetivo de aumento bajo (4×, rojo)","El objetivo más corto. Tiene una banda roja y aumenta 4×.","Siempre empieza con este lente. Muestra el área más grande del portaobjetos.","¿Con qué objetivo debes empezar siempre?"],
+    vi:["Vật kính phóng đại thấp (4×, đỏ)","Vật kính ngắn nhất. Nó có vạch đỏ và phóng đại 4×.","Luôn bắt đầu với vật kính này. Nó cho thấy vùng lam kính lớn nhất.","Bạn luôn phải bắt đầu với vật kính nào?"] },
   obj10: {
-    en:["Low-power objective (10×)","The middle-sized objective lens. It has a yellow band and magnifies 10×.","Use it after the 4× lens to see things a little bigger.","Which objective do you use after the 4× to see a little closer?"],
-    es:["Objetivo de bajo aumento (10×)","El objetivo de tamaño mediano. Tiene una banda amarilla y aumenta 10×.","Úsalo después del de 4× para ver las cosas un poco más grandes.","¿Qué objetivo usas después del de 4× para ver un poco más de cerca?"],
-    vi:["Vật kính độ phóng đại thấp (10×)","Vật kính cỡ vừa. Nó có vạch vàng và phóng đại 10×.","Dùng nó sau vật kính 4× để thấy vật to hơn một chút.","Bạn dùng vật kính nào sau vật kính 4× để nhìn gần hơn một chút?"] },
+    en:["Medium-power objective (10×, yellow)","The middle-sized objective lens. It has a yellow band and magnifies 10×.","Use it after the 4× lens to see things a little bigger.","Which objective do you use after the 4× to see a little closer?"],
+    es:["Objetivo de aumento medio (10×, amarillo)","El objetivo de tamaño mediano. Tiene una banda amarilla y aumenta 10×.","Úsalo después del de 4× para ver las cosas un poco más grandes.","¿Qué objetivo usas después del de 4× para ver un poco más de cerca?"],
+    vi:["Vật kính phóng đại trung bình (10×, vàng)","Vật kính cỡ vừa. Nó có vạch vàng và phóng đại 10×.","Dùng nó sau vật kính 4× để thấy vật to hơn một chút.","Bạn dùng vật kính nào sau vật kính 4× để nhìn gần hơn một chút?"] },
   obj40: {
-    en:["High-power objective (40×)","The longest objective lens. It has a blue band and magnifies 40×.","It shows the most detail. It gets very close to the slide, so focus slowly.","Which objective lens shows the most detail?"],
-    es:["Objetivo de alto aumento (40×)","El objetivo más largo. Tiene una banda azul y aumenta 40×.","Muestra el mayor detalle. Queda muy cerca del portaobjetos, así que enfoca despacio.","¿Qué objetivo muestra el mayor detalle?"],
-    vi:["Vật kính độ phóng đại cao (40×)","Vật kính dài nhất. Nó có vạch xanh dương và phóng đại 40×.","Nó cho thấy nhiều chi tiết nhất. Nó ở rất gần lam kính, nên hãy chỉnh nét từ từ.","Vật kính nào cho thấy nhiều chi tiết nhất?"] },
+    en:["High-power objective (40×, blue)","The longest objective lens. It has a blue band and magnifies 40×.","It shows the most detail. It gets very close to the slide, so focus slowly.","Which objective lens shows the most detail?"],
+    es:["Objetivo de aumento alto (40×, azul)","El objetivo más largo. Tiene una banda azul y aumenta 40×.","Muestra el mayor detalle. Queda muy cerca del portaobjetos, así que enfoca despacio.","¿Qué objetivo muestra el mayor detalle?"],
+    vi:["Vật kính phóng đại cao (40×, xanh dương)","Vật kính dài nhất. Nó có vạch xanh dương và phóng đại 40×.","Nó cho thấy nhiều chi tiết nhất. Nó ở rất gần lam kính, nên hãy chỉnh nét từ từ.","Vật kính nào cho thấy nhiều chi tiết nhất?"] },
   stage: {
     en:["Stage","The flat black platform under the objective lenses.","You put the slide on it. On our microscope the stage moves up and down when you focus.","Where do you put the slide?"],
     es:["Platina","La plataforma negra y plana debajo de los objetivos.","Ahí pones el portaobjetos. En nuestro microscopio la platina sube y baja cuando enfocas.","¿Dónde pones el portaobjetos?"],
@@ -367,10 +427,15 @@ const PARTS = {
     en:["Disc diaphragm","A round disc under the stage with holes of different sizes.","Turn it to let more or less light through the slide.","Which part do you turn to change how much light goes through the slide?"],
     es:["Diafragma de disco","Un disco redondo debajo de la platina con agujeros de diferentes tamaños.","Gíralo para dejar pasar más o menos luz por el portaobjetos.","¿Qué parte giras para cambiar cuánta luz pasa por el portaobjetos?"],
     vi:["Đĩa chắn sáng","Một đĩa tròn dưới bàn kính có các lỗ to nhỏ khác nhau.","Xoay nó để cho nhiều hoặc ít ánh sáng đi qua lam kính.","Bạn xoay bộ phận nào để thay đổi lượng ánh sáng đi qua lam kính?"] },
-  focus: {
-    en:["Focus knob","The big blue knob on each side of the arm.","Turn it to move the stage up or down until the image is clear. Our microscope has only one focus knob, so turn it slowly.","Which part do you turn to make the image clear?"],
-    es:["Perilla de enfoque","La perilla azul grande a cada lado del brazo.","Gírala para subir o bajar la platina hasta que la imagen se vea clara. Nuestro microscopio tiene una sola perilla de enfoque, así que gírala despacio.","¿Qué parte giras para que la imagen se vea clara?"],
-    vi:["Núm chỉnh tiêu cự","Núm lớn màu xanh ở hai bên thân kính.","Vặn nó để đưa bàn kính lên hoặc xuống cho đến khi hình ảnh rõ nét. Kính của lớp mình chỉ có một núm chỉnh, nên hãy vặn từ từ.","Bạn vặn bộ phận nào để hình ảnh rõ nét?"] },
+  // Our scope has ONE knob on each side with two parts: a big black ridged ring (coarse) and a blue center (fine).
+  coarse: {
+    en:["Coarse focus knob","The big black ridged ring on the focus knob, on both sides of the arm.","Turn it to move the stage up or down a lot. Use it ONLY with the 4× (low power) objective.","Which knob do you use to focus ONLY with the 4× objective?"],
+    es:["Perilla de enfoque grueso (macrométrico)","El anillo grande, negro y con rayas de la perilla de enfoque, a ambos lados del brazo.","Gíralo para subir o bajar mucho la platina. Úsalo SOLO con el objetivo de 4× (poco aumento).","¿Qué perilla usas para enfocar SOLO con el objetivo de 4×?"],
+    vi:["Ốc vĩ cấp (chỉnh thô)","Vòng lớn màu đen có rãnh của núm chỉnh, ở hai bên thân kính.","Vặn nó để nâng hoặc hạ bàn kính nhiều. CHỈ dùng với vật kính 4× (độ phóng đại thấp).","Bạn dùng núm nào để chỉnh nét CHỈ với vật kính 4×?"] },
+  fine: {
+    en:["Fine focus knob","The smaller blue knob in the middle of the coarse focus ring.","Turn it to move the stage just a tiny bit and make the image sharp. After 4×, use only this knob (at 10× and 40×).","Which knob do you use to sharpen the image at 10× and 40×?"],
+    es:["Perilla de enfoque fino (micrométrico)","La perilla azul más pequeña en el centro del anillo de enfoque grueso.","Gírala para mover la platina solo un poquito y que la imagen se vea nítida. Después de 4×, usa solo esta perilla (con 10× y 40×).","¿Qué perilla usas para que la imagen se vea nítida con 10× y 40×?"],
+    vi:["Ốc vi cấp (chỉnh tinh)","Núm nhỏ màu xanh ở giữa vòng chỉnh thô.","Vặn nó để di chuyển bàn kính rất ít cho hình rõ nét. Sau vật kính 4×, chỉ dùng núm này (ở 10× và 40×).","Bạn dùng núm nào để làm hình rõ nét ở 10× và 40×?"] },
   light: {
     en:["Light source","The LED light in the black ridged cover on the base.","It shines light up through the stage opening and the slide.","Which part makes the light you need to see the slide?"],
     es:["Fuente de luz","La luz LED dentro de la cubierta negra con rayas sobre la base.","Ilumina hacia arriba a través de la abertura de la platina y el portaobjetos.","¿Qué parte produce la luz que necesitas para ver el portaobjetos?"],
@@ -382,9 +447,21 @@ const PARTS = {
 };
 const PART_IDS = Object.keys(PARTS);
 
+/* EXPLORE: every part gets a letter. Students tap the letters IN ORDER (A, B, C…) to see each definition.
+   E = all three objective lenses (same job). To change the order, just move the lines. */
+const EXPLORE_ORDER = [
+  ["eyepiece"], ["tube"], ["head"], ["nosepiece"], ["obj4","obj10","obj40"], ["arm"], ["stage"], ["clips"],
+  ["opening"], ["diaphragm"], ["light"], ["coarse"], ["fine"], ["base"],
+];
+const OBJ_GROUP = {
+  en:{ name:"Objective lenses", what:"Three lenses on the nosepiece, closest to the slide:", lines:["4× low power — red","10× medium power — yellow","40× high power — blue"], job:"All three do the same job: they magnify the specimen. Turn the nosepiece to switch lenses. Always start with 4×." },
+  es:{ name:"Objetivos", what:"Tres lentes en el revólver, los más cercanos al portaobjetos:", lines:["4× aumento bajo — rojo","10× aumento medio — amarillo","40× aumento alto — azul"], job:"Los tres hacen lo mismo: aumentan la muestra. Gira el revólver para cambiar de lente. Siempre empieza con 4×." },
+  vi:{ name:"Vật kính", what:"Ba vật kính trên mâm vật kính, gần lam kính nhất:", lines:["4× độ phóng đại thấp — đỏ","10× độ phóng đại trung bình — vàng","40× độ phóng đại cao — xanh dương"], job:"Cả ba có cùng công dụng: phóng đại mẫu vật. Xoay mâm vật kính để đổi vật kính. Luôn bắt đầu với 4×." },
+};
+
 /* Interface words */
 const T = {
-  en:{ title:"Microscope 3D Lab", tag:"Turn the microscope, find its parts, and learn how to use it.",
+  en:{ exOrder:"Tap the letters in order, starting with A, to learn each part.", exNext:"Next: find letter {l}.", exNotYet:"Not yet! Find letter {l} first.", exAll:"You learned all {n} parts! Tap any letter to read it again.", exCount:"{n} of {t} learned", exAgain:"Start over at A", howHead:"Compound microscope: how to use it", howTap:"Do it on the microscope: tap the right part.", howNot:"That's the {p}. Try another part.", howGood:"Nice! Step done.", howMore:"Good! Now tap the next part for this step.", nextStep:"Next step →", howAgain:"Start over", title:"Microscope 3D Lab", tag:"Turn the microscope, find its parts, and learn how to use it.",
     mode:"Mode", practice:"Practice", test:"Test", show:"Show", labels:"Labels", hotspots:"Hotspots", lang:"Language", dark:"☾ Dark", light:"☀ Light",
     explore:"Explore", find:"Find it", mag:"Magnification", how:"How to use",
     left:"Turn left", right:"Turn right", up:"Look from higher", down:"Look from lower", zin:"Zoom in", zout:"Zoom out", reset:"Reset", spin:"Spin",
@@ -392,7 +469,9 @@ const T = {
     exploreIntro:"Tap a dot, or tap any part of the microscope, to learn its name and its job.",
     whatIs:"What it is", job:"Its job", tryIt:"Try it", allParts:"All parts", read:"🔊 Read aloud",
     lightOn:"Turn the light on", lightOff:"Turn the light off", turnTo:"Turn to {x}",
-    focusUp:"▲ Turn knob: stage up", focusDown:"▼ Turn knob: stage down",
+    coarseUp:"▲ Coarse focus: stage up", coarseDown:"▼ Coarse focus: stage down", fineUp:"▲ Fine focus: up a little", fineDown:"▼ Fine focus: down a little",
+    coarseRule:"Reminder: use the coarse focus knob ONLY with the 4× objective. After that, use only the fine focus knob.",
+    coarseStop:"Stop! Don't use the coarse focus with the 10× or 40× objective. The lens could hit the slide. Use the fine focus knob.",
     discNext:"Turn the disc", hole:"Hole size: {n} of 5",
     slideOn:"Put a slide on", slideOff:"Take the slide off",
     askBy:"Ask by", byName:"Name", byJob:"Job", mix:"Mix",
@@ -417,8 +496,8 @@ const T = {
     perfect:"Both right! You know your microscope.",
     quickIntro:"Answer {n} questions on the 3D microscope. Get both right for confetti! The first wrong answer ends the test. Turn the microscope if you can't see a dot.",
     nogl:"This device can't show 3D graphics. Try a different browser or computer.",
-    foot:"Made for our classroom microscope: 10× eyepiece; 4×, 10× and 40× objectives; one focus knob; LED light; disc diaphragm. Spanish and Vietnamese still need a check by a native speaker." },
-  es:{ title:"Laboratorio del microscopio 3D", tag:"Gira el microscopio, encuentra sus partes y aprende a usarlo.",
+    foot:"Made for our classroom microscope: 10× eyepiece; 4×, 10× and 40× objectives; coarse and fine focus knobs; LED light; disc diaphragm. Spanish and Vietnamese still need a check by a native speaker." },
+  es:{ exOrder:"Toca las letras en orden, empezando con la A, para conocer cada parte.", exNext:"Ahora: busca la letra {l}.", exNotYet:"¡Todavía no! Primero busca la letra {l}.", exAll:"¡Aprendiste las {n} partes! Toca cualquier letra para leerla otra vez.", exCount:"{n} de {t} aprendidas", exAgain:"Empezar otra vez en la A", howHead:"Microscopio compuesto: cómo usarlo", howTap:"Hazlo en el microscopio: toca la parte correcta.", howNot:"Eso es: {p}. Prueba otra parte.", howGood:"¡Muy bien! Paso terminado.", howMore:"¡Bien! Ahora toca la siguiente parte de este paso.", nextStep:"Siguiente paso →", howAgain:"Empezar otra vez", title:"Laboratorio del microscopio 3D", tag:"Gira el microscopio, encuentra sus partes y aprende a usarlo.",
     mode:"Modo", practice:"Práctica", test:"Prueba", show:"Mostrar", labels:"Nombres", hotspots:"Puntos", lang:"Idioma", dark:"☾ Oscuro", light:"☀ Claro",
     explore:"Explorar", find:"Encuéntralo", mag:"Aumento", how:"Cómo usarlo",
     left:"Girar a la izquierda", right:"Girar a la derecha", up:"Ver desde más arriba", down:"Ver desde más abajo", zin:"Acercar", zout:"Alejar", reset:"Reiniciar", spin:"Girar solo",
@@ -426,7 +505,9 @@ const T = {
     exploreIntro:"Toca un punto, o cualquier parte del microscopio, para aprender su nombre y su función.",
     whatIs:"Qué es", job:"Su función", tryIt:"Pruébalo", allParts:"Todas las partes", read:"🔊 Leer en voz alta",
     lightOn:"Encender la luz", lightOff:"Apagar la luz", turnTo:"Girar a {x}",
-    focusUp:"▲ Girar perilla: subir platina", focusDown:"▼ Girar perilla: bajar platina",
+    coarseUp:"▲ Enfoque grueso: subir platina", coarseDown:"▼ Enfoque grueso: bajar platina", fineUp:"▲ Enfoque fino: subir un poquito", fineDown:"▼ Enfoque fino: bajar un poquito",
+    coarseRule:"Recuerda: usa la perilla de enfoque grueso SOLO con el objetivo de 4×. Después, usa solo la perilla de enfoque fino.",
+    coarseStop:"¡Alto! No uses el enfoque grueso con el objetivo de 10× o 40×. El lente podría chocar con el portaobjetos. Usa la perilla de enfoque fino.",
     discNext:"Girar el disco", hole:"Tamaño del agujero: {n} de 5",
     slideOn:"Poner un portaobjetos", slideOff:"Quitar el portaobjetos",
     askBy:"Preguntar por", byName:"Nombre", byJob:"Función", mix:"Mezcla",
@@ -451,8 +532,8 @@ const T = {
     perfect:"¡Las dos correctas! Conoces tu microscopio.",
     quickIntro:"Contesta {n} preguntas sobre el microscopio 3D. ¡Acierta las dos para ganar confeti! La primera respuesta incorrecta termina la prueba. Gira el microscopio si no ves un punto.",
     nogl:"Este dispositivo no puede mostrar gráficos 3D. Prueba otro navegador o computadora.",
-    foot:"Hecho para el microscopio de nuestra clase: ocular de 10×; objetivos de 4×, 10× y 40×; una perilla de enfoque; luz LED; diafragma de disco. El español y el vietnamita deben ser revisados por un hablante nativo." },
-  vi:{ title:"Phòng thí nghiệm kính hiển vi 3D", tag:"Xoay kính hiển vi, tìm các bộ phận và học cách sử dụng.",
+    foot:"Hecho para el microscopio de nuestra clase: ocular de 10×; objetivos de 4×, 10× y 40×; perillas de enfoque grueso y fino; luz LED; diafragma de disco. El español y el vietnamita deben ser revisados por un hablante nativo." },
+  vi:{ exOrder:"Chạm vào các chữ cái theo thứ tự, bắt đầu từ A, để tìm hiểu từng bộ phận.", exNext:"Tiếp theo: tìm chữ {l}.", exNotYet:"Chưa được! Hãy tìm chữ {l} trước.", exAll:"Em đã học cả {n} bộ phận! Chạm vào chữ bất kỳ để đọc lại.", exCount:"Đã học {n}/{t}", exAgain:"Bắt đầu lại từ A", howHead:"Kính hiển vi quang học: cách sử dụng", howTap:"Làm trên kính hiển vi: chạm vào đúng bộ phận.", howNot:"Đó là: {p}. Thử bộ phận khác.", howGood:"Tốt lắm! Xong bước này.", howMore:"Tốt! Giờ chạm vào bộ phận tiếp theo của bước này.", nextStep:"Bước tiếp theo →", howAgain:"Làm lại từ đầu", title:"Phòng thí nghiệm kính hiển vi 3D", tag:"Xoay kính hiển vi, tìm các bộ phận và học cách sử dụng.",
     mode:"Chế độ", practice:"Luyện tập", test:"Kiểm tra", show:"Hiện", labels:"Tên", hotspots:"Chấm", lang:"Ngôn ngữ", dark:"☾ Tối", light:"☀ Sáng",
     explore:"Khám phá", find:"Tìm nó", mag:"Độ phóng đại", how:"Cách sử dụng",
     left:"Xoay trái", right:"Xoay phải", up:"Nhìn từ trên cao hơn", down:"Nhìn từ thấp hơn", zin:"Phóng to", zout:"Thu nhỏ", reset:"Đặt lại", spin:"Tự xoay",
@@ -460,7 +541,9 @@ const T = {
     exploreIntro:"Chạm vào một chấm, hoặc bất kỳ bộ phận nào của kính hiển vi, để học tên và công dụng của nó.",
     whatIs:"Nó là gì", job:"Công dụng", tryIt:"Thử xem", allParts:"Tất cả bộ phận", read:"🔊 Đọc to",
     lightOn:"Bật đèn", lightOff:"Tắt đèn", turnTo:"Xoay sang {x}",
-    focusUp:"▲ Vặn núm: nâng bàn kính", focusDown:"▼ Vặn núm: hạ bàn kính",
+    coarseUp:"▲ Ốc vĩ cấp: nâng bàn kính", coarseDown:"▼ Ốc vĩ cấp: hạ bàn kính", fineUp:"▲ Ốc vi cấp: nâng một chút", fineDown:"▼ Ốc vi cấp: hạ một chút",
+    coarseRule:"Nhớ: CHỈ dùng ốc vĩ cấp với vật kính 4×. Sau đó, chỉ dùng ốc vi cấp.",
+    coarseStop:"Dừng lại! Không dùng ốc vĩ cấp với vật kính 10× hoặc 40×. Thấu kính có thể chạm vào lam kính. Hãy dùng ốc vi cấp.",
     discNext:"Xoay đĩa", hole:"Cỡ lỗ: {n} trên 5",
     slideOn:"Đặt lam kính lên", slideOff:"Lấy lam kính ra",
     askBy:"Hỏi theo", byName:"Tên", byJob:"Công dụng", mix:"Trộn",
@@ -485,47 +568,56 @@ const T = {
     perfect:"Đúng cả hai! Bạn hiểu rõ kính hiển vi của mình.",
     quickIntro:"Trả lời {n} câu trên kính hiển vi 3D. Đúng cả hai câu để nhận pháo giấy! Sai câu đầu tiên là bài kiểm tra kết thúc. Xoay kính nếu bạn không thấy chấm.",
     nogl:"Thiết bị này không hiển thị được đồ họa 3D. Hãy thử trình duyệt hoặc máy tính khác.",
-    foot:"Làm cho kính hiển vi của lớp mình: thị kính 10×; vật kính 4×, 10× và 40×; một núm chỉnh tiêu cự; đèn LED; đĩa chắn sáng. Tiếng Tây Ban Nha và tiếng Việt cần được người bản ngữ kiểm tra." },
+    foot:"Làm cho kính hiển vi của lớp mình: thị kính 10×; vật kính 4×, 10× và 40×; ốc vĩ cấp và ốc vi cấp; đèn LED; đĩa chắn sáng. Tiếng Tây Ban Nha và tiếng Việt cần được người bản ngữ kiểm tra." },
 };
 
-/* How-to-use steps. part = which dot lights up; act = what "Do it" does on the 3D model. */
+/* How-to-use steps: Jaime's "COMPOUND MICROSCOPE: HOW TO USE IT" (9 steps).
+   Students DO each step on the 3D microscope. Each step has a title, detail lines (d), and
+   tap = the parts to tap, in order, with what each tap does to the model. The next step appears only after this one is done. */
 const STEPS = [
-  { part:"arm", act:null,
-    en:"Carry it with two hands: one hand on the arm, one hand under the base.",
-    es:"Cárgalo con dos manos: una mano en el brazo y la otra debajo de la base.",
-    vi:"Mang kính bằng hai tay: một tay cầm thân kính, một tay đỡ dưới đế." },
-  { part:"light", act:"lightOn",
-    en:"Set it on the table. Turn on the light.",
-    es:"Ponlo sobre la mesa. Enciende la luz.",
-    vi:"Đặt kính lên bàn. Bật đèn." },
-  { part:"obj4", act:"obj0",
-    en:"Turn the nosepiece until the 4× objective (red band) clicks into place. Always start here.",
-    es:"Gira el revólver hasta que el objetivo de 4× (banda roja) haga clic en su lugar. Siempre empieza aquí.",
-    vi:"Xoay mâm vật kính cho đến khi vật kính 4× (vạch đỏ) kêu tách vào đúng chỗ. Luôn bắt đầu từ đây." },
-  { part:"clips", act:"slideOn",
-    en:"Put the slide on the stage, under the stage clips, with the sample over the stage opening.",
-    es:"Pon el portaobjetos en la platina, debajo de las pinzas, con la muestra sobre la abertura.",
-    vi:"Đặt lam kính lên bàn kính, dưới kẹp giữ, sao cho mẫu nằm trên lỗ bàn kính." },
-  { part:"focus", act:"focusMid",
-    en:"Look through the eyepiece. Turn the focus knob slowly until the image is clear.",
-    es:"Mira por el ocular. Gira la perilla de enfoque despacio hasta que la imagen se vea clara.",
-    vi:"Nhìn qua thị kính. Vặn núm chỉnh tiêu cự từ từ cho đến khi hình ảnh rõ nét." },
-  { part:"diaphragm", act:"discNext",
-    en:"Turn the disc diaphragm until the light is not too bright and not too dark.",
-    es:"Gira el diafragma de disco hasta que la luz no esté ni muy brillante ni muy oscura.",
-    vi:"Xoay đĩa chắn sáng cho đến khi ánh sáng không quá chói cũng không quá tối." },
-  { part:"obj10", act:"obj1",
-    en:"Move what you want to see to the center. Turn to the 10× objective (yellow band) and focus a little.",
-    es:"Mueve lo que quieres ver al centro. Gira al objetivo de 10× (banda amarilla) y enfoca un poco.",
-    vi:"Di chuyển phần muốn xem vào giữa. Xoay sang vật kính 10× (vạch vàng) và chỉnh nét một chút." },
-  { part:"obj40", act:"obj2",
-    en:"Turn to the 40× objective (blue band). Turn the focus knob only a tiny bit. Watch from the side so the lens never hits the slide.",
-    es:"Gira al objetivo de 40× (banda azul). Gira la perilla de enfoque solo un poquito. Mira desde un lado para que el lente nunca choque con el portaobjetos.",
-    vi:"Xoay sang vật kính 40× (vạch xanh dương). Chỉ vặn núm chỉnh tiêu cự một chút xíu. Nhìn từ bên cạnh để thấu kính không bao giờ chạm vào lam kính." },
-  { part:"nosepiece", act:"cleanup",
-    en:"When you finish: turn the 4× back into place, lower the stage, take off the slide, and turn off the light.",
-    es:"Al terminar: vuelve a poner el objetivo de 4×, baja la platina, quita el portaobjetos y apaga la luz.",
-    vi:"Khi xong: xoay vật kính 4× về chỗ, hạ bàn kính xuống, lấy lam kính ra và tắt đèn." },
+  { tap:[["light","lightOn"]],
+    en:"Turn on the light", es:"Enciende la luz", vi:"Bật đèn",
+    d:{ en:[], es:[], vi:[] } },
+  { tap:[["obj4","obj0"]],
+    en:"Check low power (red, 4×)", es:"Revisa el aumento bajo (rojo, 4×)", vi:"Kiểm tra độ phóng đại thấp (đỏ, 4×)",
+    d:{ en:["If it isn't already on low power, rotate the nosepiece until the red 4× lens clicks in."],
+        es:["Si no está en aumento bajo, gira el revólver hasta que el lente rojo de 4× haga clic."],
+        vi:["Nếu chưa ở độ phóng đại thấp, xoay mâm vật kính cho đến khi vật kính đỏ 4× kêu tách vào chỗ."] } },
+  { tap:[["clips","slideOn"],["opening",null]],
+    en:"Place the slide", es:"Coloca el portaobjetos", vi:"Đặt lam kính",
+    d:{ en:["Put the slide on the stage, clip it in, and center the specimen over the light."],
+        es:["Pon el portaobjetos en la platina, sujétalo con las pinzas y centra la muestra sobre la luz."],
+        vi:["Đặt lam kính lên bàn kính, kẹp lại, và đặt mẫu vật vào giữa, ngay trên ánh sáng."] } },
+  { tap:[["eyepiece",null],["stage","nudgeSlide"]],
+    en:"Find your specimen", es:"Encuentra tu muestra", vi:"Tìm mẫu vật",
+    d:{ en:["Look through the eyepiece and gently move the slide until the specimen comes into view."],
+        es:["Mira por el ocular y mueve el portaobjetos con cuidado hasta que veas la muestra."],
+        vi:["Nhìn qua thị kính và nhẹ nhàng di chuyển lam kính cho đến khi thấy mẫu vật."] } },
+  { tap:[["coarse","focusNear"]],
+    en:"Coarse focus (low power only)", es:"Enfoque grueso (solo con aumento bajo)", vi:"Ốc vĩ cấp (chỉ dùng ở độ phóng đại thấp)",
+    d:{ en:["Use the coarse knob to bring the image close to clear.","Stop before the lens gets too close to the slide."],
+        es:["Usa la perilla de enfoque grueso para que la imagen se vea casi clara.","Detente antes de que el lente quede demasiado cerca del portaobjetos."],
+        vi:["Dùng ốc vĩ cấp để hình gần rõ.","Dừng lại trước khi thấu kính quá gần lam kính."] } },
+  { tap:[["fine","focusMid"]],
+    en:"Fine focus", es:"Enfoque fino", vi:"Ốc vi cấp",
+    d:{ en:["Use the fine knob to sharpen the image."],
+        es:["Usa la perilla de enfoque fino para que la imagen se vea nítida."],
+        vi:["Dùng ốc vi cấp để hình rõ nét."] } },
+  { tap:[["obj10","obj1"],["fine","focusMid"]],
+    en:"Medium power (yellow, 10×)", es:"Aumento medio (amarillo, 10×)", vi:"Độ phóng đại trung bình (vàng, 10×)",
+    d:{ en:["Rotate to the yellow 10× lens.","Use fine focus only."],
+        es:["Gira al lente amarillo de 10×.","Usa solo el enfoque fino."],
+        vi:["Xoay sang vật kính vàng 10×.","Chỉ dùng ốc vi cấp."] } },
+  { tap:[["obj40","obj2"],["fine","focusMid"]],
+    en:"High power (blue, 40×)", es:"Aumento alto (azul, 40×)", vi:"Độ phóng đại cao (xanh dương, 40×)",
+    d:{ en:["Rotate to the blue 40× lens.","Use fine focus only."],
+        es:["Gira al lente azul de 40×.","Usa solo el enfoque fino."],
+        vi:["Xoay sang vật kính xanh dương 40×.","Chỉ dùng ốc vi cấp."] } },
+  { tap:[["obj4","obj0"],["light","lightOff"],["coarse","stageDown"],["clips","slideOff"]], list:true,
+    en:"Clean up", es:"Limpia y guarda", vi:"Dọn dẹp",
+    d:{ en:["Switch back to low power (red, 4×)","Turn off the light","Lower the stage","Remove the slide","Leave the microscope neat and ready for the next person"],
+        es:["Regresa al aumento bajo (rojo, 4×)","Apaga la luz","Baja la platina","Quita el portaobjetos","Deja el microscopio ordenado y listo para la próxima persona"],
+        vi:["Chuyển về độ phóng đại thấp (đỏ, 4×)","Tắt đèn","Hạ bàn kính","Lấy lam kính ra","Để kính hiển vi gọn gàng, sẵn sàng cho người sau"] } },
 ];
 
 /* Magnification facts for our microscope.
@@ -543,7 +635,7 @@ const OBJ = [
    - TOOLS: everything on the lab bench (some are not needed for every slide).
    - Spanish & Vietnamese should be checked by a native speaker.
    Science notes (flag for Jaime):
-   - Cheek cells: methylene blue (standard). Paramecium: methyl cellulose to slow them (e.g. Protoslo).
+   - Cheek cells: methylene blue (standard). Onion skin: iodine (Lugol's). Paramecium: methyl cellulose to slow them (e.g. Protoslo).
    - Onion root tip: a ready-made, stained PREPARED slide (no water, no cover slip added).
    - Sizes used in the drawings (approximate): elodea leaf cells ~100 × 30 µm, chloroplasts ~5 µm,
      paramecium ~220 µm long, cheek cells ~60 µm across with ~8 µm nuclei, onion root tip cells ~20 µm.
@@ -556,6 +648,8 @@ const TOOLS = {
   leaf:      { en:"Elodea leaf + forceps", es:"Hoja de elodea + pinzas", vi:"Lá elodea + kẹp" },
   culture:   { en:"Paramecium culture", es:"Cultivo de paramecios", vi:"Dịch nuôi trùng đế giày" },
   methyl:    { en:"Methyl cellulose", es:"Metilcelulosa", vi:"Methyl cellulose" },
+  onionskin: { en:"Onion layer + forceps", es:"Capa de cebolla + pinzas", vi:"Vảy hành + kẹp" },
+  iodine:    { en:"Iodine stain", es:"Colorante de yodo (lugol)", vi:"Thuốc nhuộm iodine (lugol)" },
   toothpick: { en:"Flat toothpick", es:"Palillo plano", vi:"Tăm dẹt" },
   blue:      { en:"Methylene blue stain", es:"Colorante azul de metileno", vi:"Thuốc nhuộm xanh methylene" },
   cover:     { en:"Cover slip", es:"Cubreobjetos", vi:"Lá kính (lamen)" },
@@ -626,6 +720,35 @@ const SPECIMENS = {
             vi:["Nhân","Chứa DNA và điều khiển tế bào. Ở elodea, nhân nhạt màu và thường bị lục lạp che."] },
     },
     clue:{ en:"Box-shaped cells with walls and green chloroplasts: an elodea leaf.", es:"Células con forma de caja, con pared y cloroplastos verdes: una hoja de elodea.", vi:"Tế bào hình hộp có thành và lục lạp xanh: lá elodea." },
+  },
+  onionskin: {
+    name:{ en:"Onion skin", es:"Piel de cebolla", vi:"Biểu bì vảy hành" },
+    kind:"wet", color:0xd9b45a, start:{ x:.03, y:.02 },
+    steps:[ ST_SLIDE, ST_WATER,
+      { tool:"onionskin",
+        en:"Snap a piece of onion layer. Use forceps to peel off the thin, clear skin from the inside. Lay it flat in the water with no folds.",
+        es:"Dobla un pedazo de capa de cebolla hasta que se rompa. Con pinzas, despega la piel delgada y transparente de adentro. Ponla plana en el agua, sin dobleces.",
+        vi:"Bẻ gập một miếng vảy hành. Dùng kẹp lột lớp biểu bì mỏng, trong suốt ở mặt trong. Đặt nó nằm phẳng trong giọt nước, không bị gấp." },
+      { tool:"iodine",
+        en:"Add 1 drop of iodine stain. It turns the cell walls and nuclei yellow-brown so you can see them. Careful: iodine stains skin and clothes.",
+        es:"Agrega 1 gota de colorante de yodo. Pinta las paredes celulares y los núcleos de color amarillo-café para que puedas verlos. Cuidado: el yodo mancha la piel y la ropa.",
+        vi:"Thêm 1 giọt thuốc nhuộm iodine. Nó nhuộm thành tế bào và nhân màu vàng nâu để em thấy rõ. Cẩn thận: iodine làm bẩn da và quần áo." },
+      ST_COVER ],
+    parts:{
+      wall:{ min:4, ...P_WALL },
+      nuc:{ min:10, en:["Nucleus","The round, darker spot in each cell. Iodine stains it yellow-brown. It holds the cell's DNA."],
+            es:["Núcleo","La mancha redonda y más oscura de cada célula. El yodo la tiñe de amarillo-café. Guarda el ADN de la célula."],
+            vi:["Nhân","Chấm tròn, sẫm màu hơn trong mỗi tế bào. Iodine nhuộm nó màu vàng nâu. Nó chứa DNA của tế bào."] },
+      cyto:{ min:40, en:["Cytoplasm","The thin, light layer of jelly-like fluid along the edges of the cell."],
+             es:["Citoplasma","La capa delgada y clara de líquido parecido a gelatina a lo largo de los bordes de la célula."],
+             vi:["Tế bào chất","Lớp mỏng, nhạt màu của chất lỏng giống thạch dọc theo mép tế bào."] },
+      vac:{ min:40, en:["Central vacuole","The big, clear space that fills most of the cell. It stores water."],
+            es:["Vacuola central","El espacio grande y transparente que llena casi toda la célula. Guarda agua."],
+            vi:["Không bào trung tâm","Khoảng trống lớn, trong suốt chiếm gần hết tế bào. Nó chứa nước."] },
+    },
+    clue:{ en:"Long, brick-shaped cells with walls and a nucleus, stained yellow-brown, and no chloroplasts: onion skin.",
+           es:"Células largas con forma de ladrillo, con pared y núcleo, teñidas de amarillo-café y sin cloroplastos: piel de cebolla.",
+           vi:"Tế bào dài hình viên gạch, có thành và nhân, nhuộm màu vàng nâu, không có lục lạp: biểu bì vảy hành." },
   },
   para: {
     name:{ en:"Paramecium", es:"Paramecio", vi:"Trùng đế giày" },
@@ -746,7 +869,8 @@ const WT = {
     m3:"Turn the 4× objective into place. Always start on low power.", m4:"Look through the eyepiece.",
     lookBtn:"👁 Look through the eyepiece", back3d:"Back to the 3D microscope", otherSpec:"Choose another specimen", startOver:"Start this slide over",
     viewing:"{s} · {p} total", focusKnob:"Focus knob",
-    blurry:"Blurry? Turn the focus knob slowly until it looks sharp.", sharp:"In focus!",
+    blurry:"Blurry? At 4× use the coarse focus, then the fine focus. At 10× and 40× use only the fine focus.", only4:"4× only", knobHelp:"Drag a knob up or down to turn it.", kCoarse:"Coarse", kFine:"Fine",
+    sideView:"Side view", resGood:"The air is pushed out. No bubbles!", resBad:"Air got trapped under the cover slip!", snapTitle:"Picture for your Google Doc", snapBtn:"📸 Copy picture", snapNeed:"Get the image in focus (with the light on) to take a picture.", snapLabels:"Include labels", snapCopied:"Copied! Paste it into your Google Doc (Ctrl+V).", magLine:"{s} · {p} total magnification", sharp:"In focus!",
     crash:"Stop! At 40× the lens is very close to the slide. Turning up more could crack the slide.",
     moveSlide:"Move the slide", moveNote:"The image moves the opposite way from the slide. You can also drag the picture.",
     mitosisSw:"Mitosis stages", partsHere:"Tap a dot to learn a part.", morePower:"Switch to {p} to see more parts.", noLight:"It's dark. Turn on the light.",
@@ -784,9 +908,10 @@ const WT = {
     wMove:"The microscope flips the image, so it moves the opposite way.",
     qWall:"Which of these cells has a cell wall?", aElodeaCell:"Elodea leaf cell", aCheekCell:"Cheek cell", aPara:"Paramecium", aNone:"None of them",
     wWall:"Plant cells like elodea have a cell wall. Animal cells (cheek cells) and paramecia do not.",
-    qFocus40:"You switched to 40×. How should you focus?", aTiny:"Turn the focus knob only a tiny bit", aFast:"Turn the focus knob fast",
-    aHigh:"Raise the stage as high as it goes", aOff:"Take the slide off first",
-    wFocus40:"At 40× the lens is very close to the slide. Big turns can crack the slide." },
+    qFocus40:"You switched from 4× to 10×. Which focus knob should you use now?", aTiny:"Only the fine focus knob", aFast:"Only the coarse focus knob",
+    aHigh:"Both knobs, turned fast", aOff:"Neither one: move the slide instead",
+    wFocus40:"The coarse focus moves the stage a lot. At 10× and 40× the lens is close to the slide, so use only the fine focus.",
+    qStainOnion:"Which stain do you add to onion skin?", aIodine:"Iodine stain", wStainOnion:"Iodine stains the cell walls and nuclei yellow-brown so you can see them." },
   es:{ wet:"Preparación húmeda", prepBtn:"PREPARACIÓN", prepLeave:"Salir de la preparación",
     pickSpec:"Elige una muestra para poner en un portaobjetos:", kindWet:"Preparación húmeda", kindPrepared:"Portaobjetos preparado",
     makeTitle:"Haz una preparación húmeda: {s}", getTitle:"Consigue el portaobjetos: {s}",
@@ -800,7 +925,8 @@ const WT = {
     m3:"Gira el objetivo de 4× a su lugar. Siempre empieza con poco aumento.", m4:"Mira por el ocular.",
     lookBtn:"👁 Mirar por el ocular", back3d:"Volver al microscopio 3D", otherSpec:"Elegir otra muestra", startOver:"Empezar este portaobjetos otra vez",
     viewing:"{s} · {p} en total", focusKnob:"Perilla de enfoque",
-    blurry:"¿Borroso? Gira la perilla de enfoque despacio hasta que se vea nítido.", sharp:"¡Enfocado!",
+    blurry:"¿Borroso? Con 4× usa el enfoque grueso y luego el fino. Con 10× y 40× usa solo el enfoque fino.", only4:"solo 4×", knobHelp:"Arrastra una perilla hacia arriba o abajo para girarla.", kCoarse:"Grueso", kFine:"Fino",
+    sideView:"Vista de lado", resGood:"El aire sale. ¡Sin burbujas!", resBad:"¡Quedó aire atrapado debajo del cubreobjetos!", snapTitle:"Imagen para tu documento de Google", snapBtn:"📸 Copiar imagen", snapNeed:"Enfoca la imagen (con la luz encendida) para tomar una foto.", snapLabels:"Incluir nombres", snapCopied:"¡Copiada! Pégala en tu documento de Google (Ctrl+V).", magLine:"{s} · aumento total {p}", sharp:"¡Enfocado!",
     crash:"¡Alto! Con 40× el lente está muy cerca del portaobjetos. Si subes más, podrías romperlo.",
     moveSlide:"Mover el portaobjetos", moveNote:"La imagen se mueve al lado contrario del portaobjetos. También puedes arrastrar la imagen.",
     mitosisSw:"Etapas de la mitosis", partsHere:"Toca un punto para conocer una parte.", morePower:"Cambia a {p} para ver más partes.", noLight:"Está oscuro. Enciende la luz.",
@@ -837,9 +963,10 @@ const WT = {
     wMove:"El microscopio voltea la imagen, así que se mueve al lado contrario.",
     qWall:"¿Cuál de estas células tiene pared celular?", aElodeaCell:"Célula de hoja de elodea", aCheekCell:"Célula de la mejilla", aPara:"Paramecio", aNone:"Ninguna",
     wWall:"Las células vegetales como la elodea tienen pared celular. Las células animales (de la mejilla) y los paramecios no.",
-    qFocus40:"Cambiaste a 40×. ¿Cómo debes enfocar?", aTiny:"Girar la perilla de enfoque solo un poquito", aFast:"Girar la perilla de enfoque rápido",
-    aHigh:"Subir la platina lo más alto posible", aOff:"Quitar primero el portaobjetos",
-    wFocus40:"Con 40× el lente está muy cerca del portaobjetos. Las vueltas grandes pueden romper el portaobjetos." },
+    qFocus40:"Cambiaste de 4× a 10×. ¿Qué perilla de enfoque debes usar ahora?", aTiny:"Solo la perilla de enfoque fino", aFast:"Solo la perilla de enfoque grueso",
+    aHigh:"Las dos perillas, rápido", aOff:"Ninguna: mueve el portaobjetos",
+    wFocus40:"El enfoque grueso mueve mucho la platina. Con 10× y 40× el lente está cerca del portaobjetos, así que usa solo el enfoque fino.",
+    qStainOnion:"¿Qué colorante le pones a la piel de cebolla?", aIodine:"Colorante de yodo", wStainOnion:"El yodo tiñe las paredes celulares y los núcleos de color amarillo-café para que puedas verlos." },
   vi:{ wet:"Tiêu bản ướt", prepBtn:"ÔN THI", prepLeave:"Thoát ôn thi",
     pickSpec:"Chọn mẫu vật để làm tiêu bản:", kindWet:"Tiêu bản ướt", kindPrepared:"Tiêu bản làm sẵn",
     makeTitle:"Làm tiêu bản ướt: {s}", getTitle:"Lấy tiêu bản: {s}",
@@ -853,7 +980,8 @@ const WT = {
     m3:"Xoay vật kính 4× vào đúng chỗ. Luôn bắt đầu ở độ phóng đại thấp.", m4:"Nhìn qua thị kính.",
     lookBtn:"👁 Nhìn qua thị kính", back3d:"Quay lại kính hiển vi 3D", otherSpec:"Chọn mẫu vật khác", startOver:"Làm lại tiêu bản này",
     viewing:"{s} · tổng {p}", focusKnob:"Núm chỉnh tiêu cự",
-    blurry:"Bị mờ? Vặn núm chỉnh tiêu cự từ từ cho đến khi rõ nét.", sharp:"Đã rõ nét!",
+    blurry:"Bị mờ? Ở 4× dùng ốc vĩ cấp rồi ốc vi cấp. Ở 10× và 40× chỉ dùng ốc vi cấp.", only4:"chỉ 4×", knobHelp:"Kéo núm lên hoặc xuống để vặn.", kCoarse:"Vĩ cấp", kFine:"Vi cấp",
+    sideView:"Nhìn từ bên cạnh", resGood:"Không khí bị đẩy ra. Không có bọt khí!", resBad:"Không khí bị kẹt dưới lá kính!", snapTitle:"Hình cho Google Doc của em", snapBtn:"📸 Sao chép hình", snapNeed:"Chỉnh hình rõ nét (và bật đèn) để chụp hình.", snapLabels:"Kèm tên bộ phận", snapCopied:"Đã sao chép! Dán vào Google Doc của em (Ctrl+V).", magLine:"{s} · độ phóng đại tổng {p}", sharp:"Đã rõ nét!",
     crash:"Dừng lại! Ở 40×, thấu kính rất gần lam kính. Vặn lên nữa có thể làm vỡ lam kính.",
     moveSlide:"Di chuyển lam kính", moveNote:"Hình ảnh di chuyển ngược chiều với lam kính. Em cũng có thể kéo hình.",
     mitosisSw:"Các kỳ nguyên phân", partsHere:"Chạm vào một chấm để tìm hiểu bộ phận.", morePower:"Chuyển sang {p} để thấy thêm bộ phận.", noLight:"Tối quá. Hãy bật đèn.",
@@ -890,9 +1018,10 @@ const WT = {
     wMove:"Kính hiển vi lật hình ảnh, nên hình di chuyển ngược chiều.",
     qWall:"Tế bào nào sau đây có thành tế bào?", aElodeaCell:"Tế bào lá elodea", aCheekCell:"Tế bào má", aPara:"Trùng đế giày", aNone:"Không có tế bào nào",
     wWall:"Tế bào thực vật như elodea có thành tế bào. Tế bào động vật (tế bào má) và trùng đế giày thì không.",
-    qFocus40:"Em đã chuyển sang 40×. Em nên chỉnh nét thế nào?", aTiny:"Chỉ vặn núm chỉnh tiêu cự một chút xíu", aFast:"Vặn núm chỉnh tiêu cự thật nhanh",
-    aHigh:"Nâng bàn kính lên cao hết mức", aOff:"Lấy lam kính ra trước",
-    wFocus40:"Ở 40×, thấu kính rất gần lam kính. Vặn mạnh có thể làm vỡ lam kính." },
+    qFocus40:"Em vừa chuyển từ 4× sang 10×. Bây giờ em nên dùng núm chỉnh nào?", aTiny:"Chỉ dùng ốc vi cấp", aFast:"Chỉ dùng ốc vĩ cấp",
+    aHigh:"Cả hai núm, vặn nhanh", aOff:"Không dùng núm nào: di chuyển lam kính",
+    wFocus40:"Ốc vĩ cấp di chuyển bàn kính nhiều. Ở 10× và 40× thấu kính ở gần lam kính, nên chỉ dùng ốc vi cấp.",
+    qStainOnion:"Em nhuộm biểu bì vảy hành bằng thuốc nhuộm nào?", aIodine:"Thuốc nhuộm iodine", wStainOnion:"Iodine nhuộm thành tế bào và nhân màu vàng nâu để em thấy rõ." },
 };
 for (const lg of Object.keys(WT)) Object.assign(T[lg], WT[lg]);
 
@@ -1140,11 +1269,11 @@ const Scope = (function(){
     const knobs = [];
     [-1, 1].forEach(side => {
       const g = new THREE.Group(); g.position.set(side * 2.55, 7, -5); root.add(g);
-      const ring = mesh(knurl(new THREE.CylinderGeometry(2.45, 2.45, 1.3, 96), 30, .07), M.matte, "focus", g);
+      const ring = mesh(knurl(new THREE.CylinderGeometry(2.45, 2.45, 1.3, 96), 30, .07), M.matte, "coarse", g);   // black ridged ring = COARSE focus
       ring.rotation.z = Math.PI/2; ring.position.x = side * .75;
-      const cap = mesh(new THREE.CylinderGeometry(2.05, 2.15, .6, 64), M.blue, "focus", g);
+      const cap = mesh(new THREE.CylinderGeometry(2.05, 2.15, .6, 64), M.blue, "fine", g);       // blue center = FINE focus
       cap.rotation.z = Math.PI/2; cap.position.x = side * 1.65;
-      const nub = mesh(new THREE.BoxGeometry(.2, .3, 1.2), M.blue, "focus", g);   // a mark so you can SEE the knob turn
+      const nub = mesh(new THREE.BoxGeometry(.2, .3, 1.2), M.blue, "fine", g);   // a mark so you can SEE the knob turn
       nub.position.set(side * 1.98, 1.2, 0);
       mesh(new THREE.CylinderGeometry(.9, .9, .9, 32), M.white, "arm", g).rotation.z = Math.PI/2;
       knobs.push(g);
@@ -1167,12 +1296,74 @@ const Scope = (function(){
       clips:     [anchor(stage, -2.7, .73, 2.6), anchor(stage, 2.7, .73, 2.6)],
       opening:   [anchor(stage, HOLE.x, .2, HOLE.z)],
       diaphragm: [anchor(stage, DISC.x + DISC.r - .25, DISC.y + .11, DISC.z)],
-      focus:     [anchor(knobs[0], -1.9, 0, 0), anchor(knobs[1], 1.9, 0, 0)],
+      coarse:    [anchor(knobs[0], -.75, 2.2, 0), anchor(knobs[1], .75, 2.2, 0)],
+      fine:      [anchor(knobs[0], -1.9, 0, 0), anchor(knobs[1], 1.9, 0, 0)],
       light:     [anchor(lamp, -1.6, 1.4, 1.0), anchor(lamp, 1.6, 1.4, 1.0)],
       base:      [anchor(root, -4.5, 2.0, 7.6), anchor(root, 4.5, 2.0, 7.6)],
     };
 
     S.sample = sample;
+    // ---- GLOVED HANDS (blue nitrile lab gloves) ----
+    // One hand-builder makes every hand: rounded palm, fingers in 3 jointed pieces, thumb, knuckles and a rolled cuff.
+    // Hand frame: fingers point along −z, the palm faces −y, the cuff is toward +z. Poses bend the finger joints.
+    // Not tappable and never hide hotspot dots (they are not in pickables).
+    const gloveMat = new THREE.MeshStandardMaterial({ color:0x4a90d9, roughness:.42, metalness:0, envMapIntensity:.8 });
+    const cuffMat = new THREE.MeshStandardMaterial({ color:0x3b7cc4, roughness:.5, metalness:0, envMapIntensity:.7 });
+    // rounded finger piece (a capsule made with a lathe, since this three.js version has no capsule shape)
+    function finger(len, r){ const pts = [];
+      for (let i = 0; i <= 6; i++){ const a = -Math.PI / 2 + i / 6 * Math.PI / 2; pts.push(new THREE.Vector2(Math.cos(a) * r, -len / 2 + Math.sin(a) * r)); }
+      for (let i = 0; i <= 6; i++){ const a = i / 6 * Math.PI / 2; pts.push(new THREE.Vector2(Math.cos(a) * r, len / 2 + Math.sin(a) * r)); }
+      return new THREE.LatheGeometry(pts, 16); }
+    function glovePart(geo, parent, mat){ const m = new THREE.Mesh(geo, mat || gloveMat); m.castShadow = true; parent.add(m); return m; }
+    // one finger: a chain of joints; curls[k] bends joint k toward the palm (radians)
+    function makeFinger(parent, lens, r, curls){
+      let joint = parent;
+      lens.forEach((len, k) => {
+        const j = new THREE.Group(); j.rotation.x = -(curls[k] || 0); joint.add(j);
+        const seg = glovePart(finger(len, r * Math.pow(.92, k)), j); seg.rotation.x = -Math.PI / 2; seg.position.z = -len / 2;
+        const next = new THREE.Group(); next.position.z = -len; j.add(next); joint = next;
+      });
+    }
+    const POSES = {
+      point:{ f:[[0, 0, 0], [1.45, 1.55, 1.1], [1.45, 1.55, 1.1], [1.4, 1.5, 1.1]], th:[.5, .7] },   // index finger out
+      grip: { f:[[.95, .95, .6], [.95, .95, .6], [.95, .95, .6], [.95, .95, .6]], th:[.25, .3] },       // wrapped around something
+      flat: { f:[[.08, .08, .05], [.08, .08, .05], [.08, .08, .05], [.1, .1, .05]], th:[.1, .1] },       // palm up, holding from below
+    };
+    function makeHand(pose){
+      const P = POSES[pose], hand = new THREE.Group();
+      const palm = glovePart(new THREE.SphereGeometry(1, 24, 16), hand); palm.scale.set(1.02, .42, 1.15);
+      const FX = [-.68, -.22, .24, .66], LENS = [[.8, .55, .45], [.9, .6, .48], [.82, .55, .45], [.62, .42, .36]], R = [.25, .26, .25, .21];
+      FX.forEach((x, i) => {
+        const base = new THREE.Group(); base.position.set(x, -.02, -.95); hand.add(base);
+        glovePart(new THREE.SphereGeometry(R[i] * 1.12, 14, 10), base);                                  // knuckle
+        makeFinger(base, LENS[i], R[i], P.f[i]);
+      });
+      const tb = new THREE.Group(); tb.position.set(-.92, -.12, -.05); tb.rotation.set(0, .75, -.5); hand.add(tb);   // thumb
+      makeFinger(tb, [.62, .5], .29, P.th);
+      const wrist = glovePart(new THREE.CylinderGeometry(.82, .95, 2.4, 20), hand); wrist.rotation.x = Math.PI / 2; wrist.position.z = 2.0;
+      const cuff = glovePart(new THREE.TorusGeometry(.97, .13, 10, 28), hand, cuffMat); cuff.position.z = 3.1;   // rolled cuff
+      return hand;
+    }
+    // place a hand: tell it where its local x, y, z axes point in the world
+    function placeHand(h, x, y, z, pos, scale){ h.setRotationFromMatrix(new THREE.Matrix4().makeBasis(x, y, z)); h.position.copy(pos); h.scale.setScalar(scale); }
+    const V3 = (a, b, c) => new THREE.Vector3(a, b, c);
+    // Hand 1 (carry): palm on the BACK of the arm, fingers reaching to the left and wrapping around the side
+    const handArm = new THREE.Group(); root.add(handArm);
+    const ha = makeHand("grip"); handArm.add(ha);
+    placeHand(ha, V3(0, -1, 0), V3(0, 0, -1), V3(1, 0, 0), V3(-.5, 13, -8.1), 1.25);
+    // Hand 2 (carry): from the LEFT side, palm up under the base, fingers pointing across
+    const handBase = new THREE.Group(); root.add(handBase);
+    const hb = makeHand("flat"); handBase.add(hb);
+    placeHand(hb, V3(0, 0, -1), V3(0, -1, 0), V3(-1, 0, 0), V3(-4.1, -.78, 3.2), 1.25);
+    // ---- HELPER HAND: reaches in to a part, pokes it (button) or twists it (knob / nosepiece / disc), then leaves ----
+    const helper = new THREE.Group(); scene.add(helper); helper.visible = false;
+    const hp = new THREE.Group(); helper.add(hp);                 // inner group = the "twist" axis (along the pointing finger)
+    const hpt = makeHand("point"); hpt.position.set(.68, 0, 2.75); hp.add(hpt);    // shifted so the index fingertip sits at the group's center
+    S.helper = { g:helper, inner:hp, t:-1 };
+
+    handArm.visible = handBase.visible = false;
+    S.hands = { arm:{ g:handArm, from:new THREE.Vector3(0, 0, -6), p:0, on:false }, base:{ g:handBase, from:new THREE.Vector3(-6, -1, 0), p:0, on:false } };
+
     Object.assign(S, { renderer, scene, camera, root, nose, turret, objectives, stage, disc, slide, beam, beamMat, glowMat, lensMat, knobs, HOLE, holeSizes, meshesByPart, pickables });
     return S;
   }
@@ -1213,15 +1404,61 @@ const Scope = (function(){
     S.beam.scale.set(1, Math.max(.01, top - bottom), 1);
     S.beam.position.set(S.HOLE.x, (top + bottom) / 2, S.HOLE.z);
     S.beam.visible = cur.light > .01;
+    // gloved hands slide in
+    if (S.hands) for (const k in S.hands){ const h = S.hands[k];
+      h.p += ((h.on ? 1 : 0) - h.p) * (reduced ? 1 : 1 - Math.pow(.002, dt));
+      h.g.visible = h.p > .02;
+      h.g.position.copy(h.from).multiplyScalar(1 - h.p); }
+    // helper hand: fly in (0–0.6 s) → poke or twist (0.6–1.6 s; the part changes at 0.75 s) → leave (1.6–2.2 s)
+    const H = S.helper;
+    if (H && H.t >= 0){
+      H.t += dt; const tt = H.t;
+      let dist = tt < .6 ? 14 - 13.6 * Math.sin(tt / .6 * Math.PI / 2) : tt < 1.6 ? .4 : .4 + 13.6 * Math.min(1, (tt - 1.6) / .6) ** 2;
+      let twist = 0;
+      if (tt >= .6 && tt < 1.6){ const k = (tt - .6) / 1.0;
+        if (H.kind === "poke") dist = .4 - .35 * Math.abs(Math.sin(k * Math.PI * 2));
+        else twist = Math.sin(k * Math.PI * 2) * .7; }
+      H.g.position.copy(H.pos).addScaledVector(H.dir, dist);
+      H.inner.rotation.z = twist;
+      if (!H.fired && tt >= .75){ H.fired = true; if (H.cb) H.cb(); }
+      H.g.visible = true;
+      if (tt > 2.2){ H.t = -1; H.g.visible = false; }
+      moving = true;
+    }
+    // carrying: up, a little walk, back down (about 3 seconds)
+    if (S.carryT >= 0){
+      S.carryT += dt; const tt = S.carryT, up = Math.min(1, tt / .7) * (tt < 2.4 ? 1 : Math.max(0, 1 - (tt - 2.4) / .7));
+      S.root.position.set(Math.sin(Math.max(0, tt - .7) * 2.6) * (tt > .7 && tt < 2.4 ? 1.2 : 0), up * 2.6, 0);
+      if (tt > 3.1){ S.carryT = -1; S.root.position.set(0, 0, 0); }
+      moving = true;
+    }
     return moving;
   };
 
   // Light up a part (yellow glow) — pass null to clear.
   let lit = null;
+  // Step 1 helpers: show a hand on the arm / under the base; carry() lifts the microscope once both hands are on.
+  S.carryT = -1;
+  S.showHand = (which, on) => { if (S.hands && S.hands[which]) S.hands[which].on = on; };
+  S.hideHands = () => { if (S.helper){ S.helper.t = -1; S.helper.g.visible = false; } if (S.hands){ S.hands.arm.on = S.hands.base.on = false; } S.carryT = -1; if (S.root) S.root.position.set(0, 0, 0); };
+  S.carry = reduced => { if (!reduced) S.carryT = 0; };
+  // Send the helper hand to a spot (world position). kind: "poke" (press) or "twist" (turn). cb runs when it touches.
+  S.handAction = (pos, kind, cb) => {
+    const H = S.helper; if (!H){ if (cb) cb(); return; }
+    if (H.t >= 0 && !H.fired && H.cb) H.cb();                 // finish a hand that was still on its way
+    // come in from outside the microscope (away from its middle), a little from above
+    const out = new THREE.Vector3(pos.x, 0, pos.z - 1); if (out.lengthSq() < .5) out.set(0, 0, 1); out.normalize();
+    const dir = out.multiplyScalar(.9).add(new THREE.Vector3(0, .45, 0)).normalize();
+    H.pos = pos.clone(); H.dir = dir; H.kind = kind; H.cb = cb; H.fired = false; H.t = 0;
+    H.g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), dir.clone().negate());   // finger points at the part
+  };
+
+  // part can be one id or a list of ids (Explore letter E lights up all three objectives)
   S.highlight = function(part, color){
-    if (lit) (S.meshesByPart[lit] || []).forEach(m => { if (m.material.emissive && m.material !== S.lensMat) m.material.emissive.setHex(0x000000); });
+    const list = p => (Array.isArray(p) ? p : p ? [p] : []).flatMap(id => S.meshesByPart[id] || []);
+    list(lit).forEach(m => { if (m.material.emissive && m.material !== S.lensMat) m.material.emissive.setHex(0x000000); });
     lit = part;
-    if (part) (S.meshesByPart[part] || []).forEach(m => { if (m.material.emissive && m.material !== S.lensMat) m.material.emissive.setHex(color || 0x6b5200); });
+    list(part).forEach(m => { if (m.material.emissive && m.material !== S.lensMat) m.material.emissive.setHex(color || 0x6b5200); });
   };
 
   return { build, S };
@@ -1541,8 +1778,54 @@ const Spec = (function(){
     const c = onNearest(w, part); return c ? { x:c.cx, y:c.cy } : null;   // mitosis stages
   }
 
+  // =================== ONION SKIN (epidermis, iodine stain) ===================
+  // Long brick-shaped cells (~250 × 50 µm). Iodine turns walls and nuclei yellow-brown. No chloroplasts.
+  const OS = (function(){
+    const r = rng(55), rows = [], ROW = .05;
+    for (let y = -2; y < 2; y += ROW){
+      const xs = []; let x = -2.5 - r() * .2;
+      while (x < 2.5){ xs.push(x); x += .2 + r() * .13; }
+      rows.push({ y0:y, xs, nuc:xs.map(() => [.2 + r() * .6, .3 + r() * .4]) });
+    }
+    // a torn, uneven edge around the peel
+    const edge = Array.from({ length:40 }, (_, k) => { const a = k / 40 * Math.PI * 2; return [Math.cos(a) * (1.7 + r() * .25), Math.sin(a) * (1.4 + r() * .25)]; });
+    return { rows, ROW, edge, ext:1.3, bg:"#f5f0e2" };
+  })();
+  function osCells(v, fn){
+    OS.rows.forEach((row, ri) => { if (row.y0 + OS.ROW < v.y0 || row.y0 > v.y1) return;
+      for (let k = 0; k < row.xs.length - 1; k++){ const a = row.xs[k], b = row.xs[k + 1]; if (b < v.x0 || a > v.x1) continue; fn(a, row.y0, b - a, OS.ROW, row.nuc[k], ri, k); } });
+  }
+  function drawOnionSkin(g, v){
+    g.save(); g.beginPath(); OS.edge.forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath();
+    g.fillStyle = "rgba(232,200,120,.38)"; g.fill(); g.clip();
+    const lw = Math.max(1.1 / v.ppm, v.power === 40 ? .0022 : 0);
+    osCells(v, (x, y, w, h, n) => {
+      g.strokeStyle = "rgba(150,95,25,.85)"; g.lineWidth = lw; g.strokeRect(x, y, w, h);
+      if (v.power >= 10){
+        if (v.power === 40){ g.strokeStyle = "rgba(225,190,110,.7)"; g.lineWidth = .003; g.strokeRect(x + .004, y + .004, w - .008, h - .008); }   // thin cytoplasm along the walls
+        g.fillStyle = "rgba(165,100,25,.85)"; g.beginPath(); g.ellipse(x + w * n[0], y + h * n[1], .011, .0085, 0, 0, 7); g.fill();
+        if (v.power === 40){ g.fillStyle = "rgba(110,60,10,.9)"; g.beginPath(); g.arc(x + w * n[0] + .002, y + h * n[1] - .002, .0025, 0, 7); g.fill(); }   // nucleolus
+      }
+    });
+    g.restore();
+  }
+  function osCellAt(x, y){
+    for (const row of OS.rows){ if (y < row.y0 || y >= row.y0 + OS.ROW) continue;
+      for (let k = 0; k < row.xs.length - 1; k++) if (x >= row.xs[k] && x < row.xs[k + 1]) return { x:row.xs[k], y:row.y0, w:row.xs[k + 1] - row.xs[k], h:OS.ROW, n:row.nuc[k] }; }
+    return null;
+  }
+  function anchorOnionSkin(part, v){
+    const c = osCellAt(v.px, v.py); if (!c) return null;
+    const nx = c.x + c.w * c.n[0], ny = c.y + c.h * c.n[1];
+    if (part === "nuc") return { x:nx, y:ny };
+    if (part === "wall") return { x:c.x + c.w * .5, y:c.y + .0008 };
+    if (part === "cyto") return { x:c.x + .004, y:c.y + c.h * .7 };
+    if (part === "vac") return { x:nx > c.x + c.w / 2 ? c.x + c.w * .25 : c.x + c.w * .75, y:c.y + c.h * .5 };
+    return null;
+  }
+
   const SP = { e:{ m:E, draw:drawE, anchor:anchorE }, elodea:{ m:EL, draw:drawElodea, anchor:anchorElodea },
-               para:{ m:PA, draw:drawPara, anchor:anchorPara }, cheek:{ m:CH, draw:drawCheek, anchor:anchorCheek },
+               para:{ m:PA, draw:drawPara, anchor:anchorPara }, onionskin:{ m:OS, draw:drawOnionSkin, anchor:anchorOnionSkin }, cheek:{ m:CH, draw:drawCheek, anchor:anchorCheek },
                onion:{ m:ON, draw:drawOnion, anchor:anchorOnion } };
 
   // A "view": where we are looking and how big things are
@@ -1554,11 +1837,12 @@ const Spec = (function(){
   }
 
   /* Draw one frame.
-     o = { id, power, px, py, time, blur (px), bright (0–1), light (bool), marker:{x,y} (optional arrow for TEST PREP) } */
+     o = { id, power, px, py, time, blur (px), bright (0–1), light (bool), marker:{x,y} (optional arrow for TEST PREP),
+           clip / vignette (default true; the wet-mount view turns them off and does them with CSS) } */
   function draw(g, W, o){
     const sp = SP[o.id], v = view(W, o.power, o.px, o.py, o.time || 0);
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, W);
-    g.beginPath(); g.arc(W / 2, W / 2, W / 2, 0, Math.PI * 2); g.clip();
+    if (o.clip !== false){ g.beginPath(); g.arc(W / 2, W / 2, W / 2, 0, Math.PI * 2); g.clip(); }
     if (!o.light){ g.fillStyle = "#050607"; g.fillRect(0, 0, W, W); g.restore(); return v; }
     g.fillStyle = sp.m.bg; g.fillRect(0, 0, W, W);
     if (o.blur > .3 && "filter" in g) g.filter = `blur(${o.blur.toFixed(1)}px)`;
@@ -1567,8 +1851,8 @@ const Spec = (function(){
     sp.draw(g, v);
     g.setTransform(1, 0, 0, 1, 0, 0); if ("filter" in g) g.filter = "none";
     if (o.bright < 1){ g.fillStyle = `rgba(0,0,0,${(1 - o.bright).toFixed(2)})`; g.fillRect(0, 0, W, W); }
-    const vg = g.createRadialGradient(W / 2, W / 2, W * .38, W / 2, W / 2, W * .5);
-    vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.5)"); g.fillStyle = vg; g.fillRect(0, 0, W, W);
+    if (o.vignette !== false){ const vg = g.createRadialGradient(W / 2, W / 2, W * .38, W / 2, W / 2, W * .5);
+      vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.5)"); g.fillStyle = vg; g.fillRect(0, 0, W, W); }
     if (o.marker){ const s = v.toScreen(o.marker.x, o.marker.y); arrow(g, s.x, s.y, W); }
     g.restore();
     return v;
@@ -1612,7 +1896,7 @@ const app = {
   lang: ["en","es","vi"].includes(store.get("micro-lang")) ? store.get("micro-lang") : "en",
   mode: "practice", tab: "explore", sel: null,
   labels: false, dots: true,
-  find: null, mag: { q:null, picked:null, streak:0 }, how: { i:0, done:new Set() }, test: null,
+  find: null, mag: { q:null, picked:null, streak:0 }, how: { i:0, sub:0, ready:false, msg:null, started:false }, test: null,
 };
 const t = (key, vars) => { let s = (T[app.lang][key] ?? T.en[key] ?? key); if (vars) for (const k in vars) s = s.split("{" + k + "}").join(vars[k]); return s; };
 const pName = id => PARTS[id][app.lang][0];
@@ -1627,7 +1911,7 @@ const VIEWS = {
   arm:{ th:-140, ph:76, r:58, ty:12 },       nosepiece:{ th:-40, ph:86, r:40, ty:16 },
   obj4:{ th:-50, ph:86, r:38, ty:16 }, obj10:{ th:-50, ph:86, r:38, ty:16 }, obj40:{ th:-50, ph:86, r:38, ty:16 },
   stage:{ th:-30, ph:58, r:48, ty:11 },      clips:{ th:-15, ph:45, r:42, ty:12 },  opening:{ th:0, ph:40, r:42, ty:12 },
-  diaphragm:{ th:70, ph:95, r:42, ty:10 },   focus:{ th:-90, ph:86, r:44, ty:9 },
+  diaphragm:{ th:70, ph:95, r:42, ty:10 },   coarse:{ th:-90, ph:86, r:44, ty:9 }, fine:{ th:-90, ph:90, r:38, ty:8 },
   light:{ th:15, ph:96, r:44, ty:6 },        base:{ th:-35, ph:80, r:55, ty:6 },
 };
 const cam = Object.assign({}, HOME), goal = Object.assign({}, HOME);
@@ -1711,12 +1995,12 @@ function spinPause(){ spinHold = performance.now() + 2500; }
 
 // Tap on the 3D model itself (Explore only): pick the part under the finger.
 function tapModel(e){
-  if (!S || app.mode !== "practice" || app.tab !== "explore") return;
+  if (!S || app.mode !== "practice" || (app.tab !== "explore" && app.tab !== "how") || app.prep) return;
   const r = canvas.getBoundingClientRect();
   const v = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(v, S.camera);
   const hit = ray.intersectObjects(S.pickables, false).find(h => h.object.userData.part);
-  if (hit) selectPart(hit.object.userData.part, false);
+  if (hit) app.tab === "how" ? howTap(hit.object.userData.part) : exploreTap(hit.object.userData.part);
 }
 
 // =====================================================================
@@ -1772,10 +2056,17 @@ function updatePins(){
     }
   });
 }
+function exploreOn(){ return app.mode === "practice" && app.tab === "explore" && !app.prep; }
 function setPinNames(){
+  const ex = exploreOn();
   PART_IDS.forEach(id => {
-    labs[id].textContent = pName(id);
-    pins[id].setAttribute("aria-label", testing() ? (t("hotspots") + " " + (PART_IDS.indexOf(id) + 1)) : pName(id));
+    const k = letterIndex(id), L = LETTERS[k], learned = k < app.ex.next;
+    labs[id].textContent = ex ? (learned ? L + " · " + exName(k) : L) : pName(id);
+    pins[id].innerHTML = ex ? `<i><b>${L}</b></i>` : "<i></i>";
+    pins[id].classList.toggle("lettered", ex);
+    pins[id].classList.toggle("learned", ex && learned);
+    pins[id].classList.toggle("nextl", ex && k === app.ex.next);
+    pins[id].setAttribute("aria-label", testing() ? (t("hotspots") + " " + (PART_IDS.indexOf(id) + 1)) : ex ? (learned ? L + ", " + pName(id) : L) : pName(id));
   });
 }
 function clearMarks(){ PART_IDS.forEach(id => { pins[id].classList.remove("good","badpick","hint","sel"); labs[id].classList.remove("good","bad","sel"); }); }
@@ -1785,14 +2076,25 @@ function clearMarks(){ PART_IDS.forEach(id => { pins[id].classList.remove("good"
 // =====================================================================
 function doAction(a){
   if (!S) return;
+  app.coarseWarn = false;
   const st = S.state;
   if (a === "lightOn") st.light = true;
   else if (a === "lightOff") st.light = false;
   else if (a === "lightToggle") st.light = !st.light;
   else if (/^obj\d$/.test(a)) S.setObjective(+a[3]);
-  else if (a === "focusUp") st.stageH = Math.min(1, st.stageH + .15);
-  else if (a === "focusDown") st.stageH = Math.max(0, st.stageH - .15);
-  else if (a === "focusMid") st.stageH = .6;
+  else if (a === "coarseUp" || a === "coarseDown"){
+    // Coarse focus is ONLY for the 4× objective (the lens could hit the slide at 10× / 40×)
+    if (st.obj !== 0){ app.coarseWarn = true; renderPanel(); return; }
+    st.stageH = Math.max(0, Math.min(1, st.stageH + (a === "coarseUp" ? .15 : -.15)));
+  }
+  else if (a === "fineUp") st.stageH = Math.min(1, st.stageH + .03);
+  else if (a === "fineDown") st.stageH = Math.max(0, st.stageH - .03);
+  else if (a === "handArm"){ S.showHand("arm", true); lookAt({ th:-128, ph:96, r:58, ty:8 }); }   // How to use step 1: a gloved hand grips the arm (camera turns so both hands show)…
+  else if (a === "handBase"){ S.showHand("base", true); S.carry(reduced); }  // …the other goes under the base, then it is carried
+  else if (a === "nudgeSlide") {}                  // the hand gently moves the slide (nothing else changes)
+  else if (a === "focusMid") st.stageH = .62;      // sharp
+  else if (a === "focusNear") st.stageH = .55;     // coarse focus gets it close
+  else if (a === "stageDown") st.stageH = 0;
   else if (a === "discNext") st.disc = (st.disc + 1) % 5;
   else if (a === "slideOn") st.slide = true;
   else if (a === "slideOff") st.slide = false;
@@ -1829,7 +2131,8 @@ function pinTap(id){
   if (app.prep) return;
   if (testing()) return testTap(id);
   if (app.tab === "find") return findTap(id);
-  if (app.tab === "explore") return selectPart(id, false);
+  if (app.tab === "explore") return exploreTap(id);
+  if (app.tab === "how") return howTap(id);
   selectPart(id, false);
 }
 
@@ -1845,7 +2148,9 @@ function tryItHTML(id){
   const objIds = ["nosepiece","obj4","obj10","obj40"];
   if (id === "light") b.push(`<button class="btn" data-do="lightToggle">${esc(st.light ? t("lightOff") : t("lightOn"))}</button>`);
   if (objIds.includes(id)) OBJ.forEach((o, k) => b.push(`<button class="btn ${st.obj === k ? "" : "ghost"}" data-do="obj${k}" aria-pressed="${st.obj === k}">${esc(t("turnTo", { x:o.power + "×" }))}</button>`));
-  if (id === "focus" || id === "stage") b.push(`<button class="btn ghost" data-do="focusUp">${esc(t("focusUp"))}</button><button class="btn ghost" data-do="focusDown">${esc(t("focusDown"))}</button>`);
+  if (id === "coarse" || id === "stage") b.push(`<button class="btn ghost" data-do="coarseUp">${esc(t("coarseUp"))}</button><button class="btn ghost" data-do="coarseDown">${esc(t("coarseDown"))}</button>`);
+  if (id === "fine") b.push(`<button class="btn ghost" data-do="fineUp">${esc(t("fineUp"))}</button><button class="btn ghost" data-do="fineDown">${esc(t("fineDown"))}</button>`);
+  if (id === "coarse" || id === "fine" || id === "stage") b.push(app.coarseWarn ? `<p class="fb bad" style="flex-basis:100%">${esc(t("coarseStop"))}</p>` : `<p class="small" style="flex-basis:100%">${esc(t("coarseRule"))}</p>`);
   if (id === "diaphragm" || id === "opening") b.push(`<button class="btn" data-do="discNext">${esc(t("discNext"))}</button><span class="small">${esc(t("hole", { n:st.disc + 1 }))}</span>`);
   if (id === "opening" && !st.light) b.push(`<button class="btn ghost" data-do="lightOn">${esc(t("lightOn"))}</button>`);
   if (id === "clips" || id === "stage") b.push(`<button class="btn ghost" data-do="slideToggle">${esc(st.slide ? t("slideOff") : t("slideOn"))}</button>`);
@@ -1857,15 +2162,53 @@ function chipsHTML(mark){
     PART_IDS.map(id => `<button data-part="${id}" aria-pressed="${app.sel === id}" class="${mark && mark.has(id) ? "done" : ""}">${esc(pName(id))}</button>`).join("")}</div></div>`;
 }
 
+// ---------- Explore: lettered parts, learned IN ORDER ----------
+// Every dot shows a letter (EXPLORE_ORDER in data.js). Tap A first, then B… Each correct tap shows that part's definition.
+// Letters already learned can be tapped again to re-read. E = the three objective lenses together.
+const LETTERS = EXPLORE_ORDER.map((_, k) => String.fromCharCode(65 + k));
+const letterIndex = id => EXPLORE_ORDER.findIndex(g => g.includes(id));
+app.ex = { next:0, sel:-1, msg:null };
+const exName = k => EXPLORE_ORDER[k].length > 1 ? (OBJ_GROUP[app.lang] || OBJ_GROUP.en).name : pName(EXPLORE_ORDER[k][0]);
+function exploreTap(id){
+  const k = letterIndex(id), ex = app.ex; if (k < 0) return;
+  if (k > ex.next){ ex.msg = { ok:false, text:t("exNotYet", { l:LETTERS[ex.next] }) }; pins[id].classList.add("badpick"); setTimeout(() => pins[id].classList.remove("badpick"), 1200); renderPanel(); return; }
+  if (k === ex.next) ex.next++;
+  ex.sel = k; ex.msg = null; app.sel = id;
+  clearMarks(); EXPLORE_ORDER[k].forEach(p => { pins[p].classList.add("sel"); labs[p].classList.add("sel"); });
+  if (S) S.highlight(EXPLORE_ORDER[k]);
+  renderPanel(); renderChrome();
+}
+function exploreLetterBtn(k){                     // the letter buttons at the bottom (re-read learned parts)
+  const ex = app.ex; if (k >= ex.next) return;
+  const id = EXPLORE_ORDER[k][0]; exploreTap(id); lookAt(VIEWS[k === letterIndex("obj4") ? "obj10" : id]);
+}
 function renderExplore(){
-  const id = app.sel;
-  if (!id) return `<p class="fb info">${esc(t("exploreIntro"))}</p>${chipsHTML()}`;
-  const speech = pName(id) + ". " + pWhat(id) + " " + pJob(id);
-  return `<div><p class="eyebrow">${esc(t("explore"))}</p><h2 class="big">${esc(pName(id))}</h2></div>
-    <dl class="def"><dt>${esc(t("whatIs"))}</dt><dd>${esc(pWhat(id))}</dd><dt>${esc(t("job"))}</dt><dd>${esc(pJob(id))}</dd></dl>
-    <div class="row">${sayBtn(speech)}</div>
-    ${tryItHTML(id)}
-    ${chipsHTML()}`;
+  const ex = app.ex, n = EXPLORE_ORDER.length;
+  const prog = `<div class="small">${esc(t("exCount", { n:ex.next, t:n }))}</div><div class="bar"><i style="width:${ex.next / n * 100}%"></i></div>`;
+  const status = ex.msg ? `<p class="fb bad">${esc(ex.msg.text)}</p>`
+    : ex.next >= n ? `<p class="fb ok">${esc(t("exAll", { n }))}</p>`
+    : `<p class="fb info"><b>${esc(t("exNext", { l:LETTERS[ex.next] }))}</b>${ex.next === 0 ? " " + esc(t("exOrder")) : ""}</p>`;
+  let card = "";
+  if (ex.sel >= 0){
+    const k = ex.sel, L = LETTERS[k];
+    if (EXPLORE_ORDER[k].length > 1){
+      const G = OBJ_GROUP[app.lang] || OBJ_GROUP.en;
+      card = `<div><p class="eyebrow">${esc(t("explore"))} · ${L}</p><h2 class="big"><span class="exletter">${L}</span> ${esc(G.name)}</h2></div>
+        <dl class="def"><dt>${esc(t("whatIs"))}</dt><dd>${esc(G.what)}<ul class="objlist">${OBJ.map((o, i) => `<li><span class="band" style="background:${o.band}"></span>${esc(G.lines[i])}</li>`).join("")}</ul></dd>
+          <dt>${esc(t("job"))}</dt><dd>${esc(G.job)}</dd></dl>
+        <div class="row">${sayBtn(G.name + ". " + G.what + " " + G.lines.join(". ") + ". " + G.job)}</div>${tryItHTML("nosepiece")}`;
+    } else {
+      const id = EXPLORE_ORDER[k][0];
+      card = `<div><p class="eyebrow">${esc(t("explore"))} · ${L}</p><h2 class="big"><span class="exletter">${L}</span> ${esc(pName(id))}</h2></div>
+        <dl class="def"><dt>${esc(t("whatIs"))}</dt><dd>${esc(pWhat(id))}</dd><dt>${esc(t("job"))}</dt><dd>${esc(pJob(id))}</dd></dl>
+        <div class="row">${sayBtn(pName(id) + ". " + pWhat(id) + " " + pJob(id))}</div>${tryItHTML(id)}`;
+    }
+  }
+  const letters = `<div class="vocab exletters">${LETTERS.map((L, k) => k < ex.next
+      ? `<button data-exl="${k}" aria-pressed="${ex.sel === k}"><b>${L}</b> ${esc(exName(k))}</button>`
+      : `<button disabled class="${k === ex.next ? "nextl" : ""}"><b>${L}</b> ?</button>`).join("")}</div>`;
+  return `${prog}${status}${card}${letters}
+    ${ex.next > 0 ? `<div class="row"><button class="btn ghost" data-exagain="1">${esc(t("exAgain"))}</button></div>` : ""}`;
 }
 
 // ---------- Find it ----------
@@ -1978,21 +2321,72 @@ function drawEye(){
 }
 
 // ---------- How to use ----------
-function renderHow(){
-  const h = app.how, s = STEPS[h.i], n = STEPS.length;
-  const list = STEPS.map((st, k) => `<li class="${h.done.has(k) ? "done" : ""}"><button data-step="${k}" ${k === h.i ? 'aria-current="step"' : ""}><b class="n">${h.done.has(k) ? "✓" : k + 1}</b><span>${esc(st[app.lang])}</span></button></li>`).join("");
-  return `<div><p class="eyebrow">${esc(t("stepOf", { n:h.i + 1, t:n }))}</p><h2 style="margin-top:4px">${esc(s[app.lang])}</h2></div>
-    <div class="row">${sayBtn(s[app.lang])}
-      ${s.act ? `<button class="btn" data-howdo="1">${esc(t("doIt"))}</button>` : ""}
-      <button class="btn ghost" data-howback="1" ${h.i === 0 ? "disabled" : ""}>${esc(t("back"))}</button>
-      <button class="btn ${s.act ? "ghost" : ""}" data-hownext="1">${esc(t("nextBtn"))}</button></div>
-    ${h.done.size === n ? `<p class="fb ok">${esc(t("howDone"))}</p>` : ""}
-    <ol class="steps">${list}</ol>`;
+// Students DO each step on the 3D microscope by tapping the right part(s) in order.
+// Only finished steps and the current one are shown; the next step appears after this one is done.
+// app.how = { i: current step, sub: how many taps of this step are done, ready: step finished, msg }
+function howReset(){
+  app.how = { i:0, sub:0, ready:false, msg:null, started:true }; if (S) S.hideHands();
+  if (S){ Object.assign(S.state, { light:false, slide:false, stageH:.1, disc:2 }); S.setObjective(1); }   // start on 10× so step 3 matters
+  clearMarks(); app.sel = null; if (S) S.highlight(null); lookAt(HOME);
 }
-function howShow(){
-  const s = STEPS[app.how.i];
-  app.sel = s.part; clearMarks(); pins[s.part].classList.add("sel"); labs[s.part].classList.add("sel");
-  if (S) S.highlight(s.part); lookAt(VIEWS[s.part]);
+function renderHow(){
+  const h = app.how, n = STEPS.length;
+  if (!h.started) howReset();
+  const done = STEPS.slice(0, h.i).map((st, k) => `<li class="done"><button disabled><b class="n">✓</b><span>${k + 1}. ${esc(st[app.lang])}</span></button></li>`).join("");
+  if (h.i >= n) return `<p class="fb ok">${esc(t("howDone"))}</p><div class="row"><button class="btn" data-howagain="1">${esc(t("howAgain"))}</button></div><ol class="steps">${done}</ol>`;
+  const s = STEPS[h.i], lines = s.d[app.lang] || s.d.en;
+  const ticks = s.tap.length > 1 ? `<span class="rdots" aria-label="${h.sub} / ${s.tap.length}">${s.tap.map((_, k) => `<i class="rdot ${k < h.sub || h.ready ? "ok" : k === h.sub ? "now" : ""}"></i>`).join("")}</span>` : "";
+  const fb = h.msg ? `<p class="fb ${h.msg.ok ? "ok" : "bad"}">${esc(h.msg.text)}</p>` : "";
+  // Detail lines. For "Clean up" they are a checklist that ticks off as each part is done (the last line has no tap).
+  const detail = !lines.length ? "" : s.list
+    ? `<ul class="checklist">${lines.map((ln, k) => { const ok = k < s.tap.length ? (k < h.sub || h.ready) : h.ready;
+        return `<li class="${ok ? "done" : ""}"><b class="n">${ok ? "✓" : "•"}</b><span>${esc(ln)}</span></li>`; }).join("")}</ul>`
+    : lines.map(ln => `<p style="margin:0">${esc(ln)}</p>`).join("");
+  // When the step is done, the big Next button goes at the very TOP of the panel (easy to notice)
+  return `${h.ready ? `<button class="nextbig" data-hownext="1" id="how-next">${esc(h.i === n - 1 ? t("nextBtn") : t("nextStep"))}</button>` : ""}
+    <div><p class="eyebrow">${esc(t("howHead"))} · ${esc(t("stepOf", { n:h.i + 1, t:n }))}</p><h2 style="margin-top:4px">${h.i + 1}. ${esc(s[app.lang])}</h2></div>
+    ${detail}
+    <p class="small" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${esc(t("howTap"))} ${ticks}</p>
+    ${fb}
+    <div class="row">${sayBtn(s[app.lang] + ". " + lines.join(". "))}
+      ${h.ready ? "" : `<button class="btn ghost" data-howhint="1">${esc(t("hintBtn"))}</button>`}</div>
+    ${done ? `<ol class="steps">${done}</ol>` : ""}`;
+}
+// A tap on a dot (or the 3D part) while in How to use
+function howTap(id){
+  const h = app.how; if (!h.started || h.i >= STEPS.length || h.ready) return;
+  const s = STEPS[h.i], [want, act] = s.tap[h.sub];
+  clearMarks();
+  if (id === want){
+    pins[id].classList.add("good");
+    if (act) handDo(id, act);
+    h.sub++;
+    if (h.sub >= s.tap.length){ h.ready = true; h.msg = { ok:true, text:t("howGood") }; if (S) S.highlight(null); }
+    else h.msg = { ok:true, text:t("howMore") };
+  } else {
+    // Using the coarse focus after 4× gets the safety reminder, not just "try again"
+    const coarseLate = id === "coarse" && S && S.state.obj !== 0;
+    h.msg = { ok:false, text: coarseLate ? t("coarseStop") : t("howNot", { p:pName(id) }) };
+    pins[id].classList.add("badpick"); setTimeout(() => pins[id].classList.remove("badpick"), 1200);
+  }
+  renderPanel();
+}
+// A gloved helper hand reaches in and does the action (the model changes when the finger touches the part).
+// Pokes buttons/clips; twists knobs, the nosepiece and the disc. Without 3D or with reduced motion, it just happens.
+const TWIST = ["obj4","obj10","obj40","nosepiece","coarse","fine","diaphragm"];
+function handDo(part, act){
+  const carry = act === "handArm" || act === "handBase";
+  if (!S || reduced || carry || !S.anchors[part]){ doAction(act); return; }
+  S.camera.getWorldPosition(camPos);
+  let best = null, bd = 1e9;
+  S.anchors[part].forEach(a => { const w = a.getWorldPosition(new THREE.Vector3()), d = w.distanceTo(camPos); if (d < bd){ bd = d; best = w; } });
+  S.handAction(best, TWIST.includes(part) ? "twist" : "poke", () => doAction(act));
+}
+Micro.handDo = handDo;
+function howHint(){
+  const h = app.how, id = STEPS[h.i].tap[h.sub][0];
+  clearMarks(); pins[id].classList.add("hint"); lookAt(VIEWS[id]);
+  setTimeout(() => pins[id].classList.remove("hint"), 3500);
 }
 
 // ---------- Test ----------
@@ -2069,6 +2463,14 @@ function renderPanel(){
   pbody.innerHTML = html;
   drawEye();
   Micro.after.forEach(f => f());
+  // big "Next step" button: also float one on the 3D view, and scroll the panel one into view the moment the step is done
+  const showFloat = app.mode === "practice" && app.tab === "how" && !app.prep && app.how.ready && app.how.i < STEPS.length;
+  let fl = document.getElementById("how-float");
+  if (!fl){ fl = document.createElement("button"); fl.id = "how-float"; fl.className = "nextbig float"; fl.type = "button";
+    fl.addEventListener("click", () => { const b = document.getElementById("how-next"); if (b) b.click(); }); box.appendChild(fl); }
+  fl.hidden = !showFloat; fl.textContent = t("nextStep");
+  if (showFloat && !app.how._shown){ app.how._shown = true; const b = document.getElementById("how-next"); if (b) b.scrollIntoView({ block:"nearest", behavior: reduced ? "auto" : "smooth" }); }
+  if (!showFloat) app.how._shown = false;
 }
 pbody.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -2077,6 +2479,8 @@ pbody.addEventListener("click", e => {
   for (const f of Micro.clicks) if (f(b)) return;      // wet mount / TEST PREP buttons
   if (d.do) return doAction(d.do);
   if (d.part) return selectPart(d.part, true);
+  if (d.exl !== undefined) return exploreLetterBtn(+d.exl);
+  if (d.exagain){ app.ex = { next:0, sel:-1, msg:null }; app.sel = null; clearMarks(); if (S) S.highlight(null); renderPanel(); renderChrome(); return; }
   if (d.findby){ newFind(d.findby); clearMarks(); if (S) S.highlight(null); return renderPanel(); }
   if (d.findagain){ newFind(); return renderPanel(); }
   if (d.findnext) return findNext();
@@ -2086,10 +2490,9 @@ pbody.addEventListener("click", e => {
   }
   if (d.magpick !== undefined){ const m = app.mag; m.picked = +d.magpick; m.streak = m.picked === m.q.mc.answer ? m.streak + 1 : 0; return renderPanel(); }
   if (d.magnew){ app.mag.q = null; app.mag.picked = null; return renderPanel(); }
-  if (d.step !== undefined){ app.how.i = +d.step; howShow(); return renderPanel(); }
-  if (d.howdo){ const s = STEPS[app.how.i]; app.how.done.add(app.how.i); if (s.act) doAction(s.act); else renderPanel(); return; }
-  if (d.hownext){ app.how.done.add(app.how.i); if (app.how.i < STEPS.length - 1) app.how.i++; howShow(); return renderPanel(); }
-  if (d.howback){ if (app.how.i > 0) app.how.i--; howShow(); return renderPanel(); }
+  if (d.hownext){ if (S) S.hideHands(); Object.assign(app.how, { i:app.how.i + 1, sub:0, ready:false, msg:null }); clearMarks(); return renderPanel(); }
+  if (d.howhint) return howHint();
+  if (d.howagain){ howReset(); return renderPanel(); }
   if (d.teststart) return newTest();
 });
 
@@ -2137,9 +2540,10 @@ $("seg-tab").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   app.tab = b.dataset.v; clearMarks(); app.sel = null; if (S) S.highlight(null);
   Micro.tabs.forEach(f => f(app.tab));
+  if (S && app.tab !== "how") S.hideHands();
   if (app.tab === "find") newFind();
   if (app.tab === "mag" && S){ S.state.light = true; S.state.slide = true; lookAt(VIEWS.obj10); }
-  if (app.tab === "how") howShow();
+  if (app.tab === "how" && !app.how.started) howReset();
   renderAll();
 });
 $("seg-lang").addEventListener("click", e => {
@@ -2224,7 +2628,7 @@ const DOF = { 4:.12, 10:.05, 40:.02 };             // how far off you can be and
 const MAX40 = .8;                                  // at 40× the stage can't go higher (the lens would hit the slide)
 
 const W = { spec:null, stage:"pick", step:0, coverAsk:false, bubbles:false, msg:null, hint:false,
-            mount:0, px:0, py:0, time:0, part:null, mitosis:false, crash:false };
+            mount:0, px:0, py:0, time:0, part:null, mitosis:false, crash:false, coarseWarn:false };
 M.wet = { render, state:W };
 
 // ---------- overlays on top of the 3D view ----------
@@ -2240,7 +2644,7 @@ function restore(){ setOverlay(W.stage === "prep" || W.stage === "ready" ? "benc
 
 // ---------- 1. pick ----------
 function choose(id){
-  Object.assign(W, { spec:id, stage:"prep", step:0, coverAsk:false, bubbles:false, msg:null, hint:false, mount:0, part:null, crash:false });
+  Object.assign(W, { snap:null, spec:id, stage:"prep", step:0, coverAsk:false, bubbles:false, msg:null, hint:false, mount:0, part:null, crash:false });
   const s = SPECIMENS[id]; W.px = s.start.x; W.py = s.start.y;
   if (M.S){ M.S.state.slide = false; M.S.sample.material.color.setHex(s.color); }
   setOverlay("bench"); drawBench(); M.renderPanel();
@@ -2254,6 +2658,8 @@ const ICON = {
   leaf:'<path d="M6 26C10 8 30 4 40 6 36 22 22 30 6 26z" fill="#4c9a3e" stroke="#2d6a25"/><path d="M8 25L36 8" stroke="#2d6a25"/>',
   culture:'<path d="M14 6h18v4l-2 2v16a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3V12l-2-2z" fill="#cfe0c8" stroke="#6a8a60"/><circle cx="21" cy="22" r="1.2" fill="#556b3f"/><circle cx="26" cy="25" r="1" fill="#556b3f"/>',
   methyl:'<rect x="14" y="8" width="18" height="22" rx="3" fill="#eef0f3" stroke="#889"/><rect x="17" y="3" width="12" height="6" fill="#556"/><text x="23" y="24" font-size="8" text-anchor="middle" font-family="Arial" font-weight="bold" fill="#334">MC</text>',
+  onionskin:'<path d="M6 28C8 12 22 4 40 6 34 18 24 26 6 28z" fill="#f3e6c8" stroke="#b08b4f"/><path d="M10 26C14 16 24 10 36 9" stroke="#c9a46a" fill="none"/>',
+  iodine:'<rect x="14" y="8" width="18" height="22" rx="3" fill="#a8661a" stroke="#6b3e0c"/><rect x="17" y="3" width="12" height="6" fill="#333"/><text x="23" y="24" font-size="9" text-anchor="middle" font-family="Arial" font-weight="bold" fill="#fff">I₂</text>',
   toothpick:'<path d="M6 28L40 6" stroke="#c9a46a" stroke-width="3" stroke-linecap="round"/>',
   blue:'<rect x="14" y="8" width="18" height="22" rx="3" fill="#2f55c8" stroke="#1b3277"/><rect x="17" y="3" width="12" height="6" fill="#333"/>',
   cover:'<rect x="12" y="6" width="22" height="22" fill="rgba(220,240,250,.7)" stroke="#7fb3c2"/>',
@@ -2266,7 +2672,7 @@ function slideSVG(){
   const prepared = s.kind === "prepared";
   if (prepared && done.has("box")){
     g += '<rect x="10" y="15" width="280" height="80" rx="3" fill="#e3f3f8" stroke="#7fb3c2" stroke-width="2"/><rect x="10" y="15" width="70" height="80" fill="#fbf7ee" stroke="#7fb3c2" stroke-width="2"/>';
-    g += '<text x="45" y="50" font-size="11" text-anchor="middle" font-family="Arial" fill="#333">Allium</text><text x="45" y="64" font-size="11" text-anchor="middle" font-family="Arial" fill="#333">root tip</text><text x="45" y="78" font-size="10" text-anchor="middle" font-family="Arial" fill="#555">l.s.</text>';
+    g += '<text x="45" y="50" font-size="12" text-anchor="middle" font-family="Arial" font-weight="bold" fill="#333">Onion</text><text x="45" y="66" font-size="12" text-anchor="middle" font-family="Arial" font-weight="bold" fill="#333">root tip</text>';
     g += '<path d="M135 55h50q14 0 14 0q0 0-14 0" stroke="#8a3d7a" stroke-width="10" stroke-linecap="round"/>';
     g += '<rect x="120" y="25" width="90" height="60" fill="rgba(255,255,255,.3)" stroke="#8bb" stroke-width="1.5"/>';
     return wrap(g);
@@ -2275,11 +2681,13 @@ function slideSVG(){
   g += '<rect x="10" y="15" width="280" height="80" rx="3" fill="#e3f3f8" stroke="#7fb3c2" stroke-width="2"/><rect x="10" y="15" width="46" height="80" fill="#f5f7f8" stroke="#7fb3c2" stroke-width="2"/>';
   const drop = done.has("water") || done.has("culture");
   if (drop){
-    const fill = done.has("blue") ? "rgba(60,95,205,.55)" : done.has("culture") ? "rgba(170,190,150,.55)" : "rgba(140,190,230,.5)";
-    const r = done.has("methyl") || done.has("blue") ? 1.15 : 1;
+    const fill = done.has("blue") ? "rgba(60,95,205,.55)" : done.has("iodine") ? "rgba(200,140,40,.5)" : done.has("culture") ? "rgba(170,190,150,.55)" : "rgba(140,190,230,.5)";
+    const r = done.has("methyl") || done.has("blue") || done.has("iodine") ? 1.15 : 1;
     g += `<ellipse cx="160" cy="55" rx="${36 * r}" ry="${25 * r}" fill="${fill}" stroke="rgba(70,120,160,.6)"/>`;
   }
   if (done.has("eletter")) g += '<rect x="149" y="44" width="22" height="22" fill="#f1ece0" opacity=".9"/><text x="160" y="61" font-size="18" text-anchor="middle" font-family="Georgia" font-weight="bold" fill="#222">e</text>';
+  if (done.has("onionskin")) g += '<path d="M130 50l18-9 30 3 14 12-6 16-26 6-26-6z" fill="rgba(240,225,190,.75)" stroke="rgba(170,140,80,.8)"/>';
+  if (done.has("iodine") && drop) g += '<ellipse cx="160" cy="55" rx="40" ry="28" fill="rgba(190,120,20,.35)"/>';
   if (done.has("leaf")) g += '<path d="M132 62C142 44 176 42 190 46 182 62 160 70 132 62z" fill="#4c9a3e" opacity=".9"/>';
   if (done.has("culture")) for (let i = 0; i < 9; i++) g += `<circle cx="${140 + (i * 37) % 40}" cy="${45 + (i * 23) % 22}" r="1.3" fill="#556b3f"/>`;
   if (done.has("toothpick")) for (let i = 0; i < 14; i++) g += `<circle cx="${138 + (i * 29) % 44}" cy="${42 + (i * 17) % 26}" r="1.8" fill="rgba(255,255,255,.8)"/>`;
@@ -2288,18 +2696,58 @@ function slideSVG(){
   return wrap(g);
   function wrap(inner){ return `<svg class="slide" viewBox="0 0 300 110" role="img" aria-label="${esc(sName(W.spec))}">${inner}</svg>`; }
 }
+// ---------- cover slip, seen from the SIDE ----------
+// Two big pictures to choose from, then a short animation of what happens (slip lowered at 45° vs dropped flat).
+const SLIDE_SIDE = '<rect x="12" y="104" width="276" height="12" rx="2" fill="#d6eef5" stroke="#6fa4b4" stroke-width="2"/>';
+const DROP = (cls) => `<path class="${cls || ""}" d="M92 104 Q150 58 208 104 Z" fill="rgba(90,160,215,.55)" stroke="rgba(50,110,160,.7)" stroke-width="1.5"/>`;
+const SLIP = '<rect x="92" y="101" width="132" height="5" rx="1" fill="rgba(190,225,240,.85)" stroke="#3d7f96" stroke-width="2"/>';
+function coverChoiceHTML(){
+  // left: dropped flat (slip held level above the drop, arrow straight down)
+  const flat = `<svg viewBox="0 0 300 130" aria-hidden="true">${SLIDE_SIDE}${DROP()}
+    <g transform="translate(-16 -58)">${SLIP}</g>
+    <path d="M150 58 V 84" stroke="#b3261e" stroke-width="4" marker-end="url(#ah1)"/>
+    <defs><marker id="ah1" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker></defs></svg>`;
+  // right: 45° (one edge touching the drop, curved arrow showing it lowered slowly)
+  const angle = `<svg viewBox="0 0 300 130" aria-hidden="true">${SLIDE_SIDE}${DROP()}
+    <g transform="rotate(-45 92 104)">${SLIP}</g>
+    <path d="M200 20 Q 236 60 232 96" fill="none" stroke="#1f8a4c" stroke-width="4" stroke-dasharray="7 6" marker-end="url(#ah2)"/>
+    <text x="104" y="96" font-size="20" font-weight="700" font-family="Arial" fill="#14252f">45°</text>
+    <defs><marker id="ah2" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f8a4c"/></marker></defs></svg>`;
+  return `<div class="sideview"><span>${esc(t("coverHow"))} <small style="font-weight:700;opacity:.7">(${esc(t("sideView"))})</small></span>
+    <div class="coverpick"><button type="button" data-wcover="flat">${flat}${esc(t("coverFlat"))}</button><button type="button" data-wcover="45">${angle}${esc(t("cover45"))}</button></div></div>`;
+}
+function coverAnimHTML(mode){
+  const good = mode === "45";
+  const slip = good ? `<g class="slip45">${SLIP}</g>` : `<g transform="translate(-16 0)"><g class="slipflat">${SLIP}</g></g>`;
+  const bubbles = good ? "" : [[118,98,6],[150,96,8],[182,99,5]].map(([x,y,r]) => `<circle class="bub" cx="${x}" cy="${y}" r="${r}" fill="rgba(255,255,255,.75)" stroke="#1b2a33" stroke-width="2.5"/>`).join("");
+  return `<div class="sideview ${good ? "" : "flat"}" id="sideanim"><svg viewBox="0 0 300 130" aria-hidden="true">${SLIDE_SIDE}${DROP("film")}${slip}${bubbles}</svg>
+    <span class="res ${good ? "ok" : "bad"}">${good ? "✓ " + esc(t("resGood")) : "✗ " + esc(t("resBad"))}</span></div>`;
+}
+function chooseCover(mode){
+  if (W.anim) return;
+  W.coverAsk = false; W.anim = mode; drawBench(); M.renderPanel();
+  requestAnimationFrame(() => requestAnimationFrame(() => { const el = $("sideanim"); if (el) el.classList.add("go"); }));
+  setTimeout(() => {
+    W.anim = null;
+    if (mode === "flat"){ W.bubbles = true; drawBench(); } else nextStep();
+    M.renderPanel();
+  }, M.reduced ? 600 : 2300);
+}
+
 function drawBench(){
   const s = SPECIMENS[W.spec]; if (!s) return;
   const used = new Set(s.steps.slice(0, W.step).map(x => x.tool));
-  $("bench").innerHTML = `<div class="slidebox">${slideSVG()}</div>
-    <div class="tools">${TOOL_IDS.map(id => `<button class="tool ${used.has(id) ? "used" : ""}" data-tool="${id}" type="button"><svg viewBox="0 0 46 34" aria-hidden="true">${ICON[id]}</svg>${esc(L(TOOLS[id]))}</button>`).join("")}</div>`;
+  const top = W.anim ? coverAnimHTML(W.anim) : W.coverAsk ? coverChoiceHTML() : slideSVG();
+  $("bench").innerHTML = `<div class="slidebox">${top}</div>
+    <div class="tools" ${W.anim || W.coverAsk ? "hidden" : ""}>${TOOL_IDS.map(id => `<button class="tool ${used.has(id) ? "used" : ""}" data-tool="${id}" type="button"><svg viewBox="0 0 46 34" aria-hidden="true">${ICON[id]}</svg>${esc(L(TOOLS[id]))}</button>`).join("")}</div>`;
 }
 $("bench").addEventListener("click", e => {
-  const b = e.target.closest("[data-tool]"); if (!b || W.stage !== "prep" || W.coverAsk || W.bubbles) return;
+  const cb = e.target.closest("[data-wcover]"); if (cb){ chooseCover(cb.dataset.wcover); return; }
+  const b = e.target.closest("[data-tool]"); if (!b || W.stage !== "prep" || W.coverAsk || W.bubbles || W.anim) return;
   const s = SPECIMENS[W.spec], id = b.dataset.tool, want = s.steps[W.step];
   const idx = s.steps.findIndex(x => x.tool === id);
   if (want && id === want.tool){
-    if (id === "cover"){ W.coverAsk = true; W.msg = null; }
+    if (id === "cover"){ W.coverAsk = true; W.msg = null; drawBench(); }
     else nextStep();
   } else {
     W.msg = { ok:false, text: idx < 0 ? t("notNeeded") : idx < W.step ? t("already") : t("notYet") };
@@ -2324,9 +2772,9 @@ function toScope(){
 function mountDo(k){
   if (k !== W.mount) return;
   const st = M.S && M.S.state;
-  if (k === 0 && st){ st.slide = true; M.lookAt(M.VIEWS.clips); }
-  if (k === 1 && st){ st.light = true; M.lookAt(M.VIEWS.light); }
-  if (k === 2 && M.S){ M.S.setObjective(0); M.lookAt(M.VIEWS.obj4); }
+  if (k === 0 && st){ M.lookAt(M.VIEWS.clips); M.handDo("clips", "slideOn"); }
+  if (k === 1 && st){ M.lookAt(M.VIEWS.light); M.handDo("light", "lightOn"); }
+  if (k === 2 && M.S){ M.lookAt(M.VIEWS.obj4); M.handDo("obj4", "obj0"); }
   W.mount++;
   if (k === 3){ W.stage = "view"; W.part = null; setOverlay("eye"); }
   M.renderPanel();
@@ -2352,11 +2800,18 @@ let still = null;
 M.wet.showImage = o => { still = o; setOverlay("eye"); dirty = true; };
 M.wet.hide = () => { still = null; setOverlay(null); };
 
+// Fast focus: blur + brightness as a CSS filter on the canvas (the graphics chip does it, no redraw)
+function setLook(){
+  if (still || !M.S){ cv.style.filter = "none"; return; }
+  const b = blurPx() / DPR, br = brightness();
+  cv.style.filter = (b > .2 ? `blur(${b.toFixed(2)}px) ` : "") + (br < .999 ? `brightness(${br.toFixed(2)})` : "") || "none";
+}
 function paint(){
   if (!size) sizeEye();
-  if (still){ lastV = Spec.draw(g, size, Object.assign({ light:true, bright:1, blur:0, time:3 }, still)); eyepins.innerHTML = ""; return; }
+  if (still){ cv.style.filter = "none"; lastV = Spec.draw(g, size, Object.assign({ light:true, bright:1, blur:0, time:3, clip:false, vignette:false }, still)); eyepins.innerHTML = ""; return; }
   if (!W.spec) return;
-  lastV = Spec.draw(g, size, { id:W.spec, power:power(), px:W.px, py:W.py, time:W.time, blur:blurPx(), bright:brightness(), light:!M.S || M.S.state.light });
+  // The picture is drawn SHARP. Focus blur and brightness are CSS filters (see setLook), so turning a knob never redraws it.
+  lastV = Spec.draw(g, size, { id:W.spec, power:power(), px:W.px, py:W.py, time:W.time, blur:0, bright:1, light:!M.S || M.S.state.light, clip:false, vignette:false });
   placePins();
 }
 // Dots on cell parts (they follow the parts as things move)
@@ -2399,8 +2854,9 @@ function placePins(){
 M.frames.push((now, dt) => {
   if (app.overlay !== "eye") return;
   if (!still) W.time += dt;
-  const key = [W.spec, power(), M.S && M.S.state.light, M.S && M.S.state.stageH.toFixed(3), M.S && M.S.state.disc, W.px.toFixed(4), W.py.toFixed(4), app.labels, app.dots, W.part, W.mitosis, size, still && still.key].join("|");
+  const key = [W.spec, power(), M.S && M.S.state.light, W.px.toFixed(4), W.py.toFixed(4), app.labels, app.dots, W.part, W.mitosis, size, still && still.key].join("|");
   if (dirty || key !== paint.key || (!still && Spec.animated(W.spec, power()))){ paint.key = key; dirty = false; paint(); }
+  setLook();
 });
 // Drag the picture to look around
 let drag = null;
@@ -2453,16 +2909,19 @@ function render(){
   const st = M.S ? M.S.state : { obj:0, light:true, stageH:BEST, disc:2 };
   const p = power(), b = blurPx();
   const parts = partList(), nextP = Math.min(...Object.values(s.parts).map(x => x.min).filter(m => m > p), 99), more = nextP < 99;
-  let status = !st.light ? `<p class="fb bad">${esc(t("noLight"))}</p>` : W.crash ? `<p class="fb bad">${esc(t("crash"))}</p>` : b > .4 ? `<p class="fb info">${esc(t("blurry"))}</p>` : `<p class="fb ok">${esc(t("sharp"))}</p>`;
+  let status = !st.light ? `<p class="fb bad">${esc(t("noLight"))}</p>` : W.coarseWarn ? `<p class="fb bad">${esc(t("coarseStop"))}</p>` : W.crash ? `<p class="fb bad">${esc(t("crash"))}</p>` : b > .4 ? `<p class="fb info">${esc(t("blurry"))}</p>` : `<p class="fb ok">${esc(t("sharp"))}</p>`;
   const info = W.part && (s.parts[W.part] || (s.stages && s.stages[W.part]));
   const infoHTML = info ? `<div><p class="eyebrow">${esc(t("explore"))}</p><h2 class="big">${esc(L(info)[0])}</h2><p style="margin-top:6px">${esc(L(info)[1])}</p><div class="row" style="margin-top:6px">${M.sayBtn(L(info)[0] + ". " + L(info)[1])}</div></div>`
     : `<p class="small">${esc(parts.length ? t("partsHere") : "")} ${esc(more ? t("morePower", { p:nextP + "×" }) : "")}</p>`;
   return `<div><p class="eyebrow">${esc(t("wet"))}</p><h2>${esc(t("viewing", { s:sName(W.spec), p:(p * 10) + "×" }))}</h2></div>
     ${status}
+    ${snapHTML()}
     <div><p class="small">${esc(t("pickObj"))}</p>${objRow()}</div>
-    <div><p class="small">${esc(t("focusKnob"))}</p><div class="focusrow"><button class="btn ghost" data-wfocus="-1" aria-label="▼">▼</button>
-      <input type="range" id="w-focus" min="0" max="100" value="${Math.round(st.stageH * 100)}" aria-label="${esc(t("focusKnob"))}">
-      <button class="btn ghost" data-wfocus="1" aria-label="▲">▲</button></div></div>
+    <div><p class="small"><b>${esc(PARTS.coarse[app.lang][0])}</b> · ${esc(t("only4"))}</p><div class="row">
+      <button class="btn ghost" data-wcoarse="1" ${p !== 4 ? 'aria-disabled="true"' : ""}>${esc(t("coarseUp"))}</button><button class="btn ghost" data-wcoarse="-1" ${p !== 4 ? 'aria-disabled="true"' : ""}>${esc(t("coarseDown"))}</button></div></div>
+    <div><p class="small"><b>${esc(PARTS.fine[app.lang][0])}</b></p><div class="row">
+      <button class="btn ghost" data-wfine="1">${esc(t("fineUp"))}</button><button class="btn ghost" data-wfine="-1">${esc(t("fineDown"))}</button></div></div>
+    <p class="fb info" style="font-weight:700">${esc(t("coarseRule"))}</p>
     <div class="row"><button class="btn ghost" data-wlight="1">${esc(st.light ? t("lightOff") : t("lightOn"))}</button>
       <button class="btn ghost" data-wdisc="1">${esc(t("discNext"))}</button><span class="small">${esc(t("hole", { n:st.disc + 1 }))}</span></div>
     <div class="row" style="align-items:flex-start;gap:14px"><div><p class="small">${esc(t("moveSlide"))}</p>
@@ -2479,6 +2938,123 @@ function setFocus(v){
   if (power() === 40 && v > MAX40){ v = MAX40; W.crash = true; } else W.crash = false;
   M.S.state.stageH = Math.max(0, Math.min(1, v));
 }
+// ---------- the focus knob you can turn (next to the eyepiece view) ----------
+// Outer black ridged ring = COARSE focus (big moves, 4× only). Blue center = FINE focus (tiny moves).
+// Drag up = stage up. Mouse wheel works too. The panel buttons do the same thing (keyboard / screen readers).
+const knobBox = document.createElement("div"); knobBox.className = "knobs"; knobBox.setAttribute("aria-hidden", "true");
+const ridges = Array.from({ length:36 }, (_, k) => { const a = k / 36 * Math.PI * 2; return `<line x1="${(60 + Math.cos(a) * 46).toFixed(1)}" y1="${(60 + Math.sin(a) * 46).toFixed(1)}" x2="${(60 + Math.cos(a) * 57).toFixed(1)}" y2="${(60 + Math.sin(a) * 57).toFixed(1)}"/>`; }).join("");
+knobBox.innerHTML = `<svg viewBox="0 0 120 120">
+  <g class="ring" id="k-coarse"><circle class="ringfill" cx="60" cy="60" r="58" fill="#1b1c1f" stroke="#55595f" stroke-width="2"/><g stroke="#4a4e54" stroke-width="3">${ridges}</g><circle cx="60" cy="9" r="3.5" fill="#d9dde2"/></g>
+  <g id="k-fine"><circle cx="60" cy="60" r="33" fill="#2f5a92" stroke="#9cb8de" stroke-width="2"/><rect x="57" y="31" width="6" height="18" rx="2" fill="#cfe0f5"/></g>
+</svg><div class="klab"><span><i style="background:#1b1c1f;border:1px solid #888"></i><b id="k-lc"></b></span><span><i style="background:#2f5a92"></i><b id="k-lf"></b></span></div><div id="k-help" style="font-weight:400;opacity:.85;max-width:150px"></div>`;
+$("eyebox").appendChild(knobBox);
+const kSvg = knobBox.querySelector("svg");
+function drawKnob(){
+  if (!M.S) return;
+  const h = M.S.state.stageH;
+  knobBox.querySelector("#k-coarse").setAttribute("transform", `rotate(${(h * 720).toFixed(1)} 60 60)`);   // coarse: ~2 turns from bottom to top
+  knobBox.querySelector("#k-fine").setAttribute("transform", `rotate(${(h * 7200).toFixed(1)} 60 60)`);   // fine: many turns for the same distance
+  knobBox.classList.toggle("warn", !!W.coarseWarn);
+  $("k-lc").textContent = t("kCoarse") + (power() !== 4 ? " ✕" : ""); $("k-lf").textContent = t("kFine"); $("k-help").textContent = t("knobHelp");
+  knobBox.hidden = !!still;
+}
+// Which part of the knob is under the pointer? (outside the blue center = coarse)
+function knobPart(e){ const r = kSvg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 120 - 60, y = (e.clientY - r.top) / r.height * 120 - 60; return Math.hypot(x, y) > 36 ? "coarse" : "fine"; }
+let lastStatus = "";
+function turn(part, amount){       // amount > 0 = stage up
+  if (part === "coarse" && power() !== 4){ if (!W.coarseWarn){ W.coarseWarn = true; M.renderPanel(); } drawKnob(); return false; }
+  W.coarseWarn = false;
+  setFocus(M.S.state.stageH + amount * (part === "coarse" ? 1 : (power() === 40 ? .5 : 1)));
+  drawKnob();
+  // only redraw the side panel when the message would change (keeps dragging smooth)
+  const st = (blurPx() > .4 ? "b" : "s") + (W.crash ? "c" : "");
+  if (st !== lastStatus){ lastStatus = st; M.renderPanel(); }
+  return true;
+}
+let kDrag = null;
+// Drag up/down (up = stage up). All the small pointer moves are added up and applied once per frame, so it stays smooth.
+let pending = 0, raf = 0;
+function queue(amount){ pending += amount; if (!raf) raf = requestAnimationFrame(() => { raf = 0; const a = pending; pending = 0; if (kDrag || a) turn(kDrag ? kDrag.part : lastPart, a); }); }
+let lastPart = "fine";
+kSvg.addEventListener("pointerdown", e => { kSvg.setPointerCapture(e.pointerId); kDrag = { part:knobPart(e), y:e.clientY }; lastPart = kDrag.part; e.preventDefault(); });
+kSvg.addEventListener("pointermove", e => {
+  if (!kDrag) return;
+  const k = kDrag.part === "coarse" ? .004 : .0005;
+  for (const ev of (e.getCoalescedEvents ? e.getCoalescedEvents() : [e])){
+    const dy = kDrag.y - ev.clientY; kDrag.y = ev.clientY;
+    const amt = dy;                         // drag up = stage up
+    if (amt) queue(amt * k);
+  }
+});
+kSvg.addEventListener("pointerup", () => kDrag = null); kSvg.addEventListener("pointercancel", () => kDrag = null);
+kSvg.addEventListener("wheel", e => { e.preventDefault(); lastPart = knobPart(e); queue(-e.deltaY * (lastPart === "coarse" ? .0004 : .00005)); }, { passive:false });
+M.frames.push(() => { if (app.overlay === "eye") drawKnob(); });
+
+// ---------- "screenshot" for the Google Doc (only when the image is in focus) ----------
+// Builds one picture: title, the eyepiece view (sharp, with optional labels), and a caption with the date (no name — Jaime).
+// Copies it to the clipboard; if the browser blocks that, the picture is shown for right-click → Copy image.
+app.snapLabels = true;
+function inFocus(){ return !!(M.S && M.S.state.light && blurPx() <= .4); }
+function snapHTML(){
+  const ok = inFocus();
+  const pic = W.snap ? `<p class="fb ${W.snap.ok ? "ok" : "info"}">${esc(W.snap.ok ? t("snapCopied") : t("copyFail"))}</p><img class="copy-preview" alt="${esc(sName(W.spec))}" src="${W.snap.url}">` : "";
+  return `<div class="snapbox"><p class="eyebrow">${esc(t("snapTitle"))}</p>
+    ${ok ? `<label class="switch" style="margin-top:6px"><input type="checkbox" id="snap-lab" ${app.snapLabels ? "checked" : ""}><span>${esc(t("snapLabels"))}</span></label>
+      <div class="row" style="margin-top:6px"><button class="btn" data-wsnap="1">${esc(t("snapBtn"))}</button></div>`
+      : `<p class="small">${esc(t("snapNeed"))}</p>`}
+    ${pic}</div>`;
+}
+function snapCanvas(){
+  const Wd = 1000, V = 860, top = 110, c = document.createElement("canvas"); c.width = Wd; c.height = top + V + 80;
+  const g2 = c.getContext("2d"), F = '"Atkinson Hyperlegible", "Segoe UI", Arial, sans-serif', FD = '"Bricolage Grotesque", "Segoe UI", Arial, sans-serif';
+  g2.fillStyle = "#ffffff"; g2.fillRect(0, 0, Wd, c.height);
+  const p = power(), name = sName(W.spec);
+  g2.fillStyle = "#14252f"; g2.textAlign = "center"; g2.font = `800 44px ${FD}`; g2.fillText(name, Wd / 2, 62, Wd - 60);
+  g2.font = `400 26px ${F}`; g2.fillStyle = "#33454f"; g2.fillText(t("magLine", { s:"", p:(p * 10) + "×" }).replace(/^\s*·\s*/, ""), Wd / 2, 96);
+  // the eyepiece view itself, drawn sharp at the current brightness
+  const view = document.createElement("canvas"); view.width = view.height = V;
+  const vg = view.getContext("2d");
+  const v = Spec.draw(vg, V, { id:W.spec, power:p, px:W.px, py:W.py, time:W.time, blur:0, bright:brightness(), light:true });
+  if (app.snapLabels){
+    // dots + name tags for the parts you can see right now
+    vg.font = `700 20px ${F}`; vg.textBaseline = "middle"; const placed = [];
+    partList().forEach(item => {
+      const a = Spec.anchor(W.spec, item.key, W.px, W.py, p, W.time); if (!a) return;
+      const sp = v.toScreen(a.x, a.y); if (Math.hypot(sp.x - V / 2, sp.y - V / 2) > V * .44) return;
+      vg.fillStyle = "#fde047"; vg.strokeStyle = "#14252f"; vg.lineWidth = 3; vg.beginPath(); vg.arc(sp.x, sp.y, 7, 0, 7); vg.fill(); vg.stroke();
+      const label = L(item.txt)[0], tw = vg.measureText(label).width + 16, left = sp.x < V / 2;
+      let x0 = left ? sp.x - 14 - tw : sp.x + 14; x0 = Math.max(6, Math.min(V - tw - 6, x0));
+      // move the tag up or down if it would cover another tag; a thin line joins it to its dot
+      let ty = sp.y;
+      for (const dy of [0, 36, -36, 72, -72, 108, -108]){ const y = sp.y + dy;
+        if (!placed.some(r => x0 < r.x + r.w && x0 + tw > r.x && y - 15 < r.y + 30 && y + 15 > r.y)){ ty = y; break; } }
+      placed.push({ x:x0, y:ty - 15, w:tw });
+      if (ty !== sp.y){ vg.strokeStyle = "#14252f"; vg.lineWidth = 2; vg.beginPath(); vg.moveTo(sp.x, sp.y); vg.lineTo(left ? x0 + tw : x0, ty); vg.stroke(); }
+      vg.fillStyle = "rgba(20,37,47,.92)"; vg.beginPath(); vg.roundRect ? vg.roundRect(x0, ty - 15, tw, 30, 6) : vg.rect(x0, ty - 15, tw, 30); vg.fill();
+      vg.fillStyle = "#ffffff"; vg.textAlign = "left"; vg.fillText(label, x0 + 8, ty + 1);
+      vg.fillStyle = "#fde047"; vg.strokeStyle = "#14252f"; vg.lineWidth = 3; vg.beginPath(); vg.arc(sp.x, sp.y, 7, 0, 7); vg.fill(); vg.stroke();
+    });
+  }
+  g2.fillStyle = "#1b1d20"; g2.beginPath(); g2.arc(Wd / 2, top + V / 2, V / 2 + 8, 0, 7); g2.fill();
+  g2.drawImage(view, (Wd - V) / 2, top);
+  const when = (() => { try { return new Date().toLocaleString({ en:"en-US", es:"es-MX", vi:"vi-VN" }[app.lang], { dateStyle:"long", timeStyle:"short" }); } catch(e){ return new Date().toString(); } })();
+  g2.textAlign = "center"; g2.fillStyle = "#14252f"; g2.font = `700 30px ${F}`;
+  g2.font = `400 24px ${F}`; g2.fillStyle = "#506671"; g2.fillText(t("title") + " · " + when, Wd / 2, top + V + 50, Wd - 60);
+  return c;
+}
+function copySnap(){
+  if (!inFocus()) return;
+  const c = snapCanvas(), url = c.toDataURL("image/png");
+  const show = ok => { W.snap = { ok, url }; M.renderPanel(); };
+  try {
+    if (!navigator.clipboard || !window.ClipboardItem) throw new Error("no clipboard");
+    navigator.clipboard.write([new ClipboardItem({ "image/png": new Promise(res => c.toBlob(res, "image/png")) })]).then(() => show(true)).catch(() => show(false));
+  } catch(e){ show(false); }
+}
+document.getElementById("pbody").addEventListener("input", e => {
+  if (e.target.id === "snap-lab") app.snapLabels = e.target.checked;
+});
+
 // all wet-mount buttons in the side panel
 M.clicks.push(b => {
   const d = b.dataset;
@@ -2486,23 +3062,24 @@ M.clicks.push(b => {
   if (d.wpick){ W.stage = "pick"; W.spec = null; setOverlay(null); if (M.S) M.S.state.slide = false; M.renderPanel(); return true; }
   if (d.wreset){ choose(W.spec); return true; }
   if (d.whint){ W.hint = true; M.renderPanel(); return true; }
-  if (d.wcover){ W.coverAsk = false; if (d.wcover === "flat"){ W.bubbles = true; drawBench(); } else nextStep(); M.renderPanel(); return true; }
+  if (d.wcover){ chooseCover(d.wcover); return true; }
   if (d.wlift){ W.bubbles = false; W.msg = null; drawBench(); M.renderPanel(); return true; }
   if (d.wscope){ toScope(); return true; }
   if (d.wmount !== undefined){ mountDo(+d.wmount); return true; }
-  if (d.wobj !== undefined){ M.S.setObjective(+d.wobj); W.part = null; if (+d.wobj === 2 && M.S.state.stageH > MAX40) M.S.state.stageH = MAX40; W.crash = false; M.renderPanel(); return true; }
-  if (d.wfocus){ setFocus(M.S.state.stageH + (+d.wfocus) * (power() === 40 ? .01 : .03)); M.renderPanel(); return true; }
+  if (d.wobj !== undefined){ M.S.setObjective(+d.wobj); W.part = null; W.coarseWarn = false; W.snap = null; if (+d.wobj === 2 && M.S.state.stageH > MAX40) M.S.state.stageH = MAX40; W.crash = false; M.renderPanel(); return true; }
+  // Coarse focus: big moves, ONLY at 4×. At 10× / 40× it is blocked with a reminder.
+  if (d.wcoarse){ if (power() !== 4){ W.coarseWarn = true; } else { W.coarseWarn = false; setFocus(M.S.state.stageH + (+d.wcoarse) * .06); } M.renderPanel(); return true; }
+  // Fine focus: tiny moves, any objective
+  if (d.wfine){ W.coarseWarn = false; setFocus(M.S.state.stageH + (+d.wfine) * (power() === 40 ? .006 : .012)); M.renderPanel(); return true; }
   if (d.wlight){ M.S.state.light = !M.S.state.light; M.renderPanel(); return true; }
   if (d.wdisc){ M.S.state.disc = (M.S.state.disc + 1) % 5; M.renderPanel(); return true; }
   if (d.wmove){ const step = Spec.fovOf(power()) * .12, m = { left:[step, 0], right:[-step, 0], up:[0, step], down:[0, -step] }[d.wmove]; pan(m[0], m[1]); return true; }
+  if (d.wsnap){ copySnap(); return true; }
   if (d.wback3d){ W.stage = "mount"; W.mount = 3; setOverlay(null); M.lookAt(M.VIEWS.stage); M.renderPanel(); return true; }
   return false;
 });
 // focus slider + mitosis switch (they don't re-draw the panel while you drag)
 document.getElementById("pbody").addEventListener("input", e => {
-  if (e.target.id === "w-focus"){ setFocus(+e.target.value / 100); const was = M.app._wsharp, now = blurPx() > .4 ? "b" : "s";
-    if (W.crash){ e.target.value = Math.round(M.S.state.stageH * 100); }
-    if (was !== now || W.crash){ M.app._wsharp = now; const sel = e.target.selectionStart; M.renderPanel(); const f = $("w-focus"); if (f) f.focus(); } }
   if (e.target.id === "w-mitosis"){ W.mitosis = e.target.checked; W.part = null; }
 });
 // keep the eye window sized when the page changes
@@ -2519,9 +3096,9 @@ M.chrome.push(() => {
 /* =====================================================================
    Microscope 3D Lab — TEST PREP (yellow button next to the title)
    Jaime's rules (same as Food Web Detective):
-     * 10 questions: 2 wet-mount order, 1 cover slip / air bubbles, 2 stains & slowing agents,
+     * 10 questions: 2 wet-mount order, 1 cover slip / air bubbles, 2 stains & slowing agents (methylene blue, iodine, methyl cellulose),
        2 "which specimen is this?", 2 "what part is the arrow pointing to?", 1 more (moving the slide,
-       cell walls, or focusing at 40×). Shuffled. New questions every try.
+       cell walls, or which focus knob to use after 4×). Shuffled. New questions every try.
      * One try per question. Students may miss 1 (they see the answer + why, then keep going).
        The 2nd wrong answer ends the try.
      * Pass (9 or 10 of 10) → big confetti + certificate (name, period, date/time, score)
@@ -2548,10 +3125,11 @@ const MAKERS = {
   bubbleWhy(){ return mc(t("qBubbleWhy"), t("aBubble"), [t("aDarker"), t("aBigger"), t("aKill")], t("wBubble")); },
   bubbleSee(){ return mc(t("qBubbleSee"), t("aAir"), [t("aCells"), t("aNuclei"), t("aChloro")], t("wBubbleSee")); },
   stainCheek(){ return mc(t("qStainCheek"), t("aBlue"), [t("aMethyl"), t("aWater"), t("aPond")], t("wStainCheek")); },
+  stainOnion(){ return mc(t("qStainOnion"), t("aIodine"), [t("aMethyl"), t("aBlue"), t("aWater")], t("wStainOnion")); },
   stainWhy(){ return mc(t("qStainWhy"), t("aShow"), [t("aSlow"), t("aNoBub"), t("aGrow")], t("wStainCheek")); },
   methyl(){ return mc(t("qMethyl"), t("aSlowP"), [t("aStainP"), t("aFeed"), t("aBubble")], t("wMethyl")); },
   noWater(){ return mc(t("qNoWater"), L(SPECIMENS.onion.name), ["elodea","cheek","para"].map(id => L(SPECIMENS[id].name)), t("wNoWater")); },
-  noStain(){ return mc(t("qNoStain"), L(SPECIMENS.elodea.name), ["cheek","onion","e"].map(id => L(SPECIMENS[id].name)), t("wNoStain")); },
+  noStain(){ return mc(t("qNoStain"), L(SPECIMENS.elodea.name), ["cheek","onionskin","e"].map(id => L(SPECIMENS[id].name)), t("wNoStain")); },
   which(r){ const others = M.shuffle(SPEC_IDS.filter(x => x !== r.spec)).map(id => L(SPECIMENS[id].name));
     return mc(t("qWhich"), L(SPECIMENS[r.spec].name), others, L(SPECIMENS[r.spec].clue), r.img); },
   part(r){ const s = SPECIMENS[r.spec], right = L(s.parts[r.part])[0];
@@ -2569,7 +3147,7 @@ function specImg(id){
   if (id === "para"){ const a = Spec.anchor("para", "macro", 0, 0, 10, 3) || { x:0, y:0 }; return { id, power:pick([10, 40]), px:a.x, py:a.y }; }
   return { id, power:pick([10, 40]), px:s.start.x + (Math.random() - .5) * .05, py:s.start.y + (Math.random() - .5) * .05 };
 }
-const PART_POOL = [["elodea","wall"],["elodea","chloro"],["elodea","vac"],["para","oral"],["para","cv"],["para","macro"],["cheek","nuc"],["cheek","mem"],["onion","chromo"],["onion","cap"]];
+const PART_POOL = [["onionskin","nuc"],["onionskin","wall"],["elodea","wall"],["elodea","chloro"],["elodea","vac"],["para","oral"],["para","cv"],["para","macro"],["cheek","nuc"],["cheek","mem"],["onion","chromo"],["onion","cap"]];
 function partImg(id, part){
   let power = part === "cap" ? 4 : 40, px = SPECIMENS[id].start.x, py = SPECIMENS[id].start.y;
   if (id === "para"){ const a = Spec.anchor("para", "macro", 0, 0, 10, 3) || { x:0, y:0 }; px = a.x; py = a.y; }
@@ -2579,9 +3157,9 @@ function partImg(id, part){
 }
 function makeRound(){
   const rec = [];
-  M.shuffle(["e","elodea","para","cheek"]).slice(0, 2).forEach(spec => rec.push({ type:"order", spec, i:1 + Math.floor(Math.random() * (SPECIMENS[spec].steps.length - 1)) }));
+  M.shuffle(["e","elodea","onionskin","para","cheek"]).slice(0, 2).forEach(spec => rec.push({ type:"order", spec, i:1 + Math.floor(Math.random() * (SPECIMENS[spec].steps.length - 1)) }));
   rec.push({ type:pick(["bubbleWhy","bubbleSee"]) });
-  M.shuffle(["stainCheek","stainWhy","methyl","noWater","noStain"]).slice(0, 2).forEach(type => rec.push({ type }));
+  M.shuffle(["stainCheek","stainOnion","stainWhy","methyl","noWater","noStain"]).slice(0, 2).forEach(type => rec.push({ type }));
   M.shuffle(SPEC_IDS).slice(0, 2).forEach(spec => rec.push({ type:"which", spec, img:specImg(spec) }));
   M.shuffle(PART_POOL).slice(0, 2).forEach(([spec, part]) => rec.push({ type:"part", spec, part, img:partImg(spec, part) }));
   rec.push({ type:pick(["move","wall","focus40"]) });
@@ -2627,9 +3205,10 @@ function render(){
     const cls = reviewing ? (k === qq.answer ? "right" : k === P.picked ? "wrong" : "") : "";
     return `<button data-pa="${k}" class="${cls}" ${reviewing ? "disabled" : ""}>${esc(c)}</button>`; }).join("");
   let after = "";
-  if (P.phase === "review") after = `<p class="fb bad">${esc(t("prepMiss"))}</p><p><b>${esc(t("why"))}</b> ${esc(qq.why)}</p><div class="row"><button class="btn" data-pp="next">${esc(t("nextQ"))}</button></div>`;
+  if (P.phase === "review") after = `<p class="fb bad">${esc(t("prepMiss"))}</p><p><b>${esc(t("why"))}</b> ${esc(qq.why)}</p>`;
+  const nextTop = P.phase === "review" ? `<button class="nextbig" data-pp="next">${esc(t("nextQ"))} →</button>` : "";
   if (P.phase === "over") after = `<p class="fb bad">${esc(t("prepOver"))}</p><p><b>${esc(t("why"))}</b> ${esc(qq.why)}</p><div class="row"><button class="btn" data-pp="start">${esc(t("prepAgain"))}</button></div>`;
-  return `${head}${leaveBox}<div><h2 style="margin-top:2px">${esc(qq.text)}</h2>${qq.img ? `<p class="small">${esc(t("imgNote"))}</p>` : ""}</div>
+  return `${head}${nextTop}${leaveBox}<div><h2 style="margin-top:2px">${esc(qq.text)}</h2>${qq.img ? `<p class="small">${esc(t("imgNote"))}</p>` : ""}</div>
     <div class="row">${M.sayBtn(qq.text + " " + qq.choices.join(". "))}</div>
     <div class="choices">${choices}</div>${after}`;
 }
