@@ -253,6 +253,13 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%
 .sideview.flat .res{transition-delay:.6s}
 .sideview.go .res{opacity:1}
 @media (prefers-reduced-motion: reduce){ .sideview *{transition:none!important} }
+/* Prepared slides: all slides laid out in an open box */
+.tray-head{font-weight:800;font-size:1.05rem;text-align:center}
+.slidetray{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;padding:12px;border-radius:12px;background:#8a6a45;box-shadow:inset 0 0 0 6px #6e5234}
+.slidetray.wettray{background:#cfd8d4;box-shadow:inset 0 0 0 4px #9fb0aa}
+.slidecard{display:flex;flex-direction:column;align-items:stretch;gap:4px;border:2px solid transparent;background:#f5efe6;border-radius:8px;padding:6px;font:inherit;font-weight:700;font-size:.85rem;color:#14252f;cursor:pointer;text-align:center}
+.slidecard svg{width:100%;height:auto;display:block}
+.slidecard:hover,.slidecard:focus-visible{border-color:#0e7c86;background:#ffffff}
 .snapbox{border:2px dashed var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
 .copy-preview{display:block;max-width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:8px}
 /* While TEST PREP is on, the activity turns TEST PREP yellow (tray, panel, buttons) */
@@ -294,6 +301,22 @@ body.prepmode .panel .speak{border-color:#e0b43a}
 .knobs .klab span{display:inline-flex;align-items:center;gap:4px}
 .knobs .klab i{width:10px;height:10px;border-radius:50%;display:inline-block}
 .knobs.warn svg .ringfill{fill:#7a1d16}
+/* LIVE view: the 3D microscope stays visible on the left, the round eyepiece view sits top-right (like a zoom-in) */
+.eyebox.live{background:transparent;pointer-events:none;display:block}
+.eyebox.live .eyewrap{position:absolute;right:3%;top:3%;width:min(62cqw,60cqh);height:min(62cqw,60cqh);pointer-events:auto;box-shadow:0 0 0 6px #e9eef1, 0 10px 30px rgba(0,0,0,.35)}
+#eyelines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#eyelines line{stroke:#ffffff;stroke-width:2.5;filter:drop-shadow(0 0 1px rgba(0,0,0,.6))}
+.cambtn{position:absolute;right:calc(3% + 4px);top:calc(3% + 4px);z-index:4;width:46px;height:46px;border-radius:12px;border:2px solid #fff;background:rgba(20,37,47,.75);color:#fff;display:grid;place-items:center;pointer-events:auto;cursor:pointer}
+.cambtn svg{width:26px;height:26px}
+.cambtn.off{opacity:.45}
+.cambtn:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+/* sliders like a lab simulation: coarse, fine, slide left/right, slide up/down */
+.sliders{display:grid;grid-template-columns:1fr;gap:10px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.sl{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 12px;align-items:center}
+.sl span small{color:var(--muted);font-weight:700}
+.sl input[type=range]{width:100%;min-height:36px;accent-color:var(--accent)}
+.sl input.locked{accent-color:#9aa5ab;opacity:.7}
+@media (max-width:520px){ .sl{grid-template-columns:1fr} }
 .eyepins{position:absolute;inset:0;pointer-events:none;--dot:18px;--ps:40px}
 .speclist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .speclist button{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px;text-align:left;min-height:64px;display:flex;flex-direction:column;gap:2px}
@@ -358,7 +381,7 @@ body.prepmode .panel .speak{border-color:#e0b43a}
 
     <aside class="panel" id="panel">
       <div class="ptabs" id="ptabs"><div class="seg" id="seg-tab">
-        <button data-v="explore">Explore</button><button data-v="find">Find it</button><button data-v="mag">Magnification</button><button data-v="how">How to use</button><button data-v="wet">Wet mount</button>
+        <button data-v="explore">Explore</button><button data-v="find">Find it</button><button data-v="mag">Magnification</button><button data-v="how">How to use</button><button data-v="wet">Wet mount</button><button data-v="slides">Prepared slides</button>
       </div></div>
       <div id="pbody" aria-live="polite" style="display:flex;flex-direction:column;gap:14px"></div>
     </aside>
@@ -444,6 +467,10 @@ const PARTS = {
     en:["Power switch","The small button on top of the base, right in front of the light.","Press it to turn the light on or off.","Which part do you use to turn on the light?"],
     es:["Interruptor de encendido","El botón pequeño encima de la base, justo delante de la luz.","Presiónalo para encender o apagar la luz.","¿Qué parte usas para encender la luz?"],
     vi:["Công tắc nguồn","Nút nhỏ trên mặt đế kính, ngay phía trước đèn.","Nhấn nó để bật hoặc tắt đèn.","Bạn dùng bộ phận nào để bật đèn?"] },
+  dimmer: {
+    en:["Light dimmer (brightness control)","The ridged wheel on the front of the base.","Roll it to make the light brighter or dimmer. Use less light for clear, thin specimens and more light at high power.","Which part makes the light brighter or dimmer?"],
+    es:["Regulador de luz (control de brillo)","La rueda con rayas en el frente de la base.","Gírala para que la luz sea más brillante o más tenue. Usa menos luz para muestras claras y delgadas, y más luz con aumento alto.","¿Qué parte hace la luz más brillante o más tenue?"],
+    vi:["Núm chỉnh độ sáng","Bánh xe có rãnh ở mặt trước đế kính.","Lăn nó để đèn sáng hơn hoặc tối hơn. Dùng ít ánh sáng cho mẫu mỏng, trong suốt và nhiều ánh sáng ở độ phóng đại cao.","Bộ phận nào làm đèn sáng hơn hoặc tối hơn?"] },
   base: {
     en:["Base","The heavy bottom of the microscope.","It holds the microscope steady. Put your other hand under the base when you carry it.","Which part do you hold from underneath when you carry the microscope?"],
     es:["Base","La parte de abajo, pesada, del microscopio.","Mantiene el microscopio firme. Pon tu otra mano debajo de la base cuando lo cargues.","¿Qué parte sostienes por debajo cuando cargas el microscopio?"],
@@ -455,12 +482,12 @@ const PART_IDS = Object.keys(PARTS);
    E = all three objective lenses (same job). To change the order, just move the lines. */
 const EXPLORE_ORDER = [
   ["eyepiece"], ["tube"], ["head"], ["nosepiece"], ["obj4","obj10","obj40"], ["arm"], ["stage"], ["clips"],
-  ["opening"], ["diaphragm"], ["power"], ["light"], ["coarse"], ["fine"], ["base"],
+  ["opening"], ["diaphragm"], ["power"], ["dimmer"], ["light"], ["coarse"], ["fine"], ["base"],
 ];
 const OBJ_GROUP = {
-  en:{ name:"Objective lenses", what:"Three lenses on the nosepiece, closest to the slide:", lines:["4× low power — red","10× medium power — yellow","40× high power — blue"], job:"All three do the same job: they magnify the specimen. Turn the nosepiece to switch lenses. Always start with 4×." },
-  es:{ name:"Objetivos", what:"Tres lentes en el revólver, los más cercanos al portaobjetos:", lines:["4× aumento bajo — rojo","10× aumento medio — amarillo","40× aumento alto — azul"], job:"Los tres hacen lo mismo: aumentan la muestra. Gira el revólver para cambiar de lente. Siempre empieza con 4×." },
-  vi:{ name:"Vật kính", what:"Ba vật kính trên mâm vật kính, gần lam kính nhất:", lines:["4× độ phóng đại thấp — đỏ","10× độ phóng đại trung bình — vàng","40× độ phóng đại cao — xanh dương"], job:"Cả ba có cùng công dụng: phóng đại mẫu vật. Xoay mâm vật kính để đổi vật kính. Luôn bắt đầu với 4×." },
+  en:{ brightUp:"▲ Brighter", brightDown:"▼ Dimmer", name:"Objective lenses", what:"Three lenses on the nosepiece, closest to the slide:", lines:["4× low power — red","10× medium power — yellow","40× high power — blue"], job:"All three do the same job: they magnify the specimen. Turn the nosepiece to switch lenses. Always start with 4×." },
+  es:{ brightUp:"▲ Más brillante", brightDown:"▼ Más tenue", name:"Objetivos", what:"Tres lentes en el revólver, los más cercanos al portaobjetos:", lines:["4× aumento bajo — rojo","10× aumento medio — amarillo","40× aumento alto — azul"], job:"Los tres hacen lo mismo: aumentan la muestra. Gira el revólver para cambiar de lente. Siempre empieza con 4×." },
+  vi:{ brightUp:"▲ Sáng hơn", brightDown:"▼ Tối hơn", name:"Vật kính", what:"Ba vật kính trên mâm vật kính, gần lam kính nhất:", lines:["4× độ phóng đại thấp — đỏ","10× độ phóng đại trung bình — vàng","40× độ phóng đại cao — xanh dương"], job:"Cả ba có cùng công dụng: phóng đại mẫu vật. Xoay mâm vật kính để đổi vật kính. Luôn bắt đầu với 4×." },
 };
 
 /* Interface words */
@@ -869,14 +896,14 @@ const WT = {
     bubbles:"Air bubbles got trapped! Under the microscope they look like circles with thick dark edges. Lift the cover slip and try again.", liftOff:"Lift it off",
     slideReady:"Your slide is ready!", toStage:"Put it on the microscope",
     mountTitle:"Put the slide on the microscope",
-    m1:"Clip the slide under the stage clips, with the sample over the stage opening.", m2:"Turn on the light with the power switch.",
+    insertBtn:"Insert the slide", lowReminder:"Remember: always start on low power (red, 4×). The microscope will switch to 4× for you.", m1:"Clip the slide under the stage clips, with the sample over the stage opening.", m2:"Turn on the light with the power switch.",
     m3:"Turn the 4× objective into place. Always start on low power.", m4:"Look through the eyepiece.",
     lookBtn:"👁 Look through the eyepiece", back3d:"Back to the 3D microscope", otherSpec:"Choose another specimen", startOver:"Start this slide over",
     viewing:"{s} · {p} total", focusKnob:"Focus knob",
-    blurry:"Blurry? At 4× use the coarse focus, then the fine focus. At 10× and 40× use only the fine focus.", only4:"4× only", knobHelp:"Drag a knob up or down to turn it.", kCoarse:"Coarse", kFine:"Fine",
+    blurry:"Blurry? At 4× use the coarse focus, then the fine focus. At 10× and 40× use only the fine focus.", only4:"4× only", slideLR:"Slide left / right", slideUD:"Slide up / down", knobHelp:"Drag a knob up or down to turn it.", kCoarse:"Coarse", kFine:"Fine",
     sideView:"Side view", resGood:"The air is pushed out. No bubbles!", resBad:"Air got trapped under the cover slip!", snapTitle:"Picture for your Google Doc", snapBtn:"📸 Copy picture", snapNeed:"Get the image in focus (with the light on) to take a picture.", snapLabels:"Include labels", snapCopied:"Copied! Paste it into your Google Doc (Ctrl+V).", magLine:"{s} · {p} total magnification", sharp:"In focus!",
     crash:"Stop! At 40× the lens is very close to the slide. Turning up more could crack the slide.",
-    moveSlide:"Move the slide", moveNote:"The image moves the opposite way from the slide. You can also drag the picture.",
+    moveSlide:"Move the slide", moveNote:"The picture moves the opposite way from the slide. You can also drag the picture.",
     mitosisSw:"Mitosis stages", partsHere:"Tap a dot to learn a part.", morePower:"Switch to {p} to see more parts.", noLight:"It's dark. Turn on the light.",
     // TEST PREP
     prepIntro:"TEST PREP: 10 questions about making wet mounts, stains, specimens and cell parts. You can miss 1. A second wrong answer ends this try.",
@@ -925,11 +952,11 @@ const WT = {
     bubbles:"¡Quedaron burbujas de aire atrapadas! Bajo el microscopio se ven como círculos con borde grueso y oscuro. Levanta el cubreobjetos e inténtalo otra vez.", liftOff:"Levantarlo",
     slideReady:"¡Tu portaobjetos está listo!", toStage:"Ponlo en el microscopio",
     mountTitle:"Pon el portaobjetos en el microscopio",
-    m1:"Sujeta el portaobjetos con las pinzas, con la muestra sobre la abertura de la platina.", m2:"Enciende la luz con el interruptor.",
+    insertBtn:"Colocar el portaobjetos", lowReminder:"Recuerda: siempre empieza con aumento bajo (rojo, 4×). El microscopio cambiará a 4× por ti.", m1:"Sujeta el portaobjetos con las pinzas, con la muestra sobre la abertura de la platina.", m2:"Enciende la luz con el interruptor.",
     m3:"Gira el objetivo de 4× a su lugar. Siempre empieza con poco aumento.", m4:"Mira por el ocular.",
     lookBtn:"👁 Mirar por el ocular", back3d:"Volver al microscopio 3D", otherSpec:"Elegir otra muestra", startOver:"Empezar este portaobjetos otra vez",
     viewing:"{s} · {p} en total", focusKnob:"Perilla de enfoque",
-    blurry:"¿Borroso? Con 4× usa el enfoque grueso y luego el fino. Con 10× y 40× usa solo el enfoque fino.", only4:"solo 4×", knobHelp:"Arrastra una perilla hacia arriba o abajo para girarla.", kCoarse:"Grueso", kFine:"Fino",
+    blurry:"¿Borroso? Con 4× usa el enfoque grueso y luego el fino. Con 10× y 40× usa solo el enfoque fino.", only4:"solo 4×", slideLR:"Portaobjetos: izquierda / derecha", slideUD:"Portaobjetos: arriba / abajo", knobHelp:"Arrastra una perilla hacia arriba o abajo para girarla.", kCoarse:"Grueso", kFine:"Fino",
     sideView:"Vista de lado", resGood:"El aire sale. ¡Sin burbujas!", resBad:"¡Quedó aire atrapado debajo del cubreobjetos!", snapTitle:"Imagen para tu documento de Google", snapBtn:"📸 Copiar imagen", snapNeed:"Enfoca la imagen (con la luz encendida) para tomar una foto.", snapLabels:"Incluir nombres", snapCopied:"¡Copiada! Pégala en tu documento de Google (Ctrl+V).", magLine:"{s} · aumento total {p}", sharp:"¡Enfocado!",
     crash:"¡Alto! Con 40× el lente está muy cerca del portaobjetos. Si subes más, podrías romperlo.",
     moveSlide:"Mover el portaobjetos", moveNote:"La imagen se mueve al lado contrario del portaobjetos. También puedes arrastrar la imagen.",
@@ -980,11 +1007,11 @@ const WT = {
     bubbles:"Bọt khí bị kẹt lại! Dưới kính hiển vi, bọt khí trông như vòng tròn viền dày, sẫm màu. Nhấc lá kính lên và thử lại.", liftOff:"Nhấc ra",
     slideReady:"Tiêu bản của em đã xong!", toStage:"Đặt lên kính hiển vi",
     mountTitle:"Đặt tiêu bản lên kính hiển vi",
-    m1:"Kẹp lam kính dưới kẹp giữ, sao cho mẫu nằm trên lỗ bàn kính.", m2:"Bật đèn bằng công tắc nguồn.",
+    insertBtn:"Đặt lam kính vào", lowReminder:"Nhớ: luôn bắt đầu ở độ phóng đại thấp (đỏ, 4×). Kính hiển vi sẽ tự chuyển sang 4×.", m1:"Kẹp lam kính dưới kẹp giữ, sao cho mẫu nằm trên lỗ bàn kính.", m2:"Bật đèn bằng công tắc nguồn.",
     m3:"Xoay vật kính 4× vào đúng chỗ. Luôn bắt đầu ở độ phóng đại thấp.", m4:"Nhìn qua thị kính.",
     lookBtn:"👁 Nhìn qua thị kính", back3d:"Quay lại kính hiển vi 3D", otherSpec:"Chọn mẫu vật khác", startOver:"Làm lại tiêu bản này",
     viewing:"{s} · tổng {p}", focusKnob:"Núm chỉnh tiêu cự",
-    blurry:"Bị mờ? Ở 4× dùng ốc vĩ cấp rồi ốc vi cấp. Ở 10× và 40× chỉ dùng ốc vi cấp.", only4:"chỉ 4×", knobHelp:"Kéo núm lên hoặc xuống để vặn.", kCoarse:"Vĩ cấp", kFine:"Vi cấp",
+    blurry:"Bị mờ? Ở 4× dùng ốc vĩ cấp rồi ốc vi cấp. Ở 10× và 40× chỉ dùng ốc vi cấp.", only4:"chỉ 4×", slideLR:"Lam kính: trái / phải", slideUD:"Lam kính: lên / xuống", knobHelp:"Kéo núm lên hoặc xuống để vặn.", kCoarse:"Vĩ cấp", kFine:"Vi cấp",
     sideView:"Nhìn từ bên cạnh", resGood:"Không khí bị đẩy ra. Không có bọt khí!", resBad:"Không khí bị kẹt dưới lá kính!", snapTitle:"Hình cho Google Doc của em", snapBtn:"📸 Sao chép hình", snapNeed:"Chỉnh hình rõ nét (và bật đèn) để chụp hình.", snapLabels:"Kèm tên bộ phận", snapCopied:"Đã sao chép! Dán vào Google Doc của em (Ctrl+V).", magLine:"{s} · độ phóng đại tổng {p}", sharp:"Đã rõ nét!",
     crash:"Dừng lại! Ở 40×, thấu kính rất gần lam kính. Vặn lên nữa có thể làm vỡ lam kính.",
     moveSlide:"Di chuyển lam kính", moveNote:"Hình ảnh di chuyển ngược chiều với lam kính. Em cũng có thể kéo hình.",
@@ -1028,6 +1055,319 @@ const WT = {
     qStainOnion:"Em nhuộm biểu bì vảy hành bằng thuốc nhuộm nào?", aIodine:"Thuốc nhuộm iodine", wStainOnion:"Iodine nhuộm thành tế bào và nhân màu vàng nâu để em thấy rõ." },
 };
 for (const lg of Object.keys(WT)) Object.assign(T[lg], WT[lg]);
+
+/* =====================================================================
+   Microscope 3D Lab — MORE SLIDES (Jaime, 2026-11-30)
+   New WET MOUNTS: pond water, potato starch (iodine), yeast (methylene blue), red onion (no stain), human hair.
+   New PREPARED SLIDES: human blood, frog blood, leaf cross-section, bacteria (3 shapes), muscle (3 types),
+   neuron, ocean plankton, whitefish blastula (animal mitosis). Onion root tip stays a prepared slide.
+   Each part: { min: lowest objective that shows it, en/es/vi: [name, definition] }.
+   Science notes (flag for Jaime):
+   - Methylene blue on yeast: LIVING cells stay clear, DEAD cells turn blue (live cells break the dye down).
+   - Red onion color = anthocyanin pigment in the central vacuole (no stain needed).
+   - Human red blood cells have NO nucleus; frog red blood cells DO (oval, nucleated).
+   - Hair: cuticle (overlapping scales), cortex (most of the hair, has the color), medulla (center core; may be missing).
+   - Whitefish blastula = animal mitosis: no cell wall, cell divides by a pinching CLEAVAGE FURROW (no cell plate).
+   Sizes (approx.): human RBC 7.5 µm, frog RBC ~23 × 15 µm, yeast 3–5 µm, potato starch grains 10–100 µm,
+   bacteria 1–5 µm, hair ~70 µm wide, diatoms 20–200 µm, copepods ~1 mm.
+   ===================================================================== */
+Object.assign(TOOLS, {
+  pondwater:{ en:"Dropper of pond water", es:"Gotero con agua de estanque", vi:"Ống nhỏ giọt nước ao" },
+  potato:   { en:"Potato + scalpel", es:"Papa + bisturí", vi:"Khoai tây + dao mổ" },
+  yeast:    { en:"Yeast in sugar water", es:"Levadura en agua con azúcar", vi:"Nấm men trong nước đường" },
+  redonion: { en:"Red onion layer + forceps", es:"Capa de cebolla morada + pinzas", vi:"Vảy hành tím + kẹp" },
+  hair:     { en:"A strand of your hair", es:"Un cabello tuyo", vi:"Một sợi tóc của em" },
+});
+TOOL_IDS.length = 0; TOOL_IDS.push(...Object.keys(TOOLS));
+
+const BOX = sp => [{ tool:"box",
+  en:`Take the ${sp.en} slide from the prepared slide box. Hold it by the edges. It is already stained and covered, so it needs no water.`,
+  es:`Saca el portaobjetos de ${sp.es} de la caja de portaobjetos preparados. Tómalo por los bordes. Ya está teñido y cubierto, así que no necesita agua.`,
+  vi:`Lấy tiêu bản ${sp.vi} từ hộp tiêu bản làm sẵn. Cầm ở các cạnh. Tiêu bản đã được nhuộm và có lá kính nên không cần nước.` }];
+const P = (min, en, es, vi) => ({ min, en, es, vi });
+
+Object.assign(SPECIMENS, {
+  // ===================== WET MOUNTS =====================
+  pond: {
+    name:{ en:"Pond water", es:"Agua de estanque", vi:"Nước ao" },
+    kind:"wet", color:0x9bb37a, start:{ x:0, y:0 },
+    steps:[ ST_SLIDE,
+      { tool:"pondwater", en:"Put 1 drop of pond water from near the bottom or the plants (where most organisms live) in the center of the slide.",
+        es:"Pon en el centro 1 gota de agua de estanque tomada cerca del fondo o de las plantas (donde viven más organismos).",
+        vi:"Nhỏ 1 giọt nước ao lấy gần đáy hoặc gần cây (nơi có nhiều sinh vật nhất) vào giữa lam kính." },
+      ST_COVER ],
+    parts:{
+      spiro: P(10, ["Spirogyra (green alga)","A green alga made of cells joined end to end in a long thread. Its chloroplast is a green spiral ribbon."],
+                   ["Spirogyra (alga verde)","Un alga verde formada por células unidas en un hilo largo. Su cloroplasto es una cinta verde en espiral."],
+                   ["Tảo xoắn (Spirogyra)","Tảo lục gồm các tế bào nối thành sợi dài. Lục lạp của nó là một dải xanh xoắn ốc."]),
+      eugl:  P(40, ["Euglena","A single green cell that swims with a whip-like flagellum. It makes food with chloroplasts AND can eat food."],
+                   ["Euglena","Una sola célula verde que nada con un flagelo como un látigo. Produce alimento con cloroplastos Y también puede comer."],
+                   ["Trùng roi xanh (Euglena)","Một tế bào xanh bơi bằng roi. Nó tự tạo thức ăn bằng lục lạp VÀ cũng có thể ăn thức ăn."]),
+      amoeba:P(40, ["Amoeba","A single cell with no fixed shape. It moves and catches food with pseudopods (\"false feet\")."],
+                   ["Ameba","Una sola célula sin forma fija. Se mueve y atrapa comida con seudópodos (\"pies falsos\")."],
+                   ["Trùng biến hình (Amoeba)","Một tế bào không có hình dạng cố định. Nó di chuyển và bắt mồi bằng chân giả."]),
+      diatom:P(40, ["Diatom","A single-celled alga inside a glass-like shell made of silica."],
+                   ["Diatomea","Un alga de una sola célula dentro de una concha como de vidrio hecha de sílice."],
+                   ["Tảo silic (diatom)","Tảo đơn bào sống trong lớp vỏ giống thủy tinh làm bằng silic."]),
+    },
+    clue:{ en:"A mix of tiny living things: green threads, swimmers and blobs: pond water.", es:"Una mezcla de seres vivos diminutos: hilos verdes, nadadores y manchas: agua de estanque.", vi:"Nhiều sinh vật nhỏ: sợi xanh, sinh vật bơi và khối nhầy: nước ao." },
+  },
+  potato: {
+    name:{ en:"Potato starch", es:"Almidón de papa", vi:"Tinh bột khoai tây" },
+    kind:"wet", color:0xe9dcb8, start:{ x:0, y:0 },
+    steps:[ ST_SLIDE, ST_WATER,
+      { tool:"potato", en:"Gently scrape the cut face of a potato with the scalpel and touch the juice to the water drop.",
+        es:"Raspa con cuidado la cara cortada de una papa con el bisturí y toca la gota de agua con el jugo.",
+        vi:"Cạo nhẹ mặt cắt của củ khoai tây bằng dao mổ và chấm nước khoai vào giọt nước." },
+      { tool:"iodine", en:"Add 1 drop of iodine. Iodine turns starch blue-black, so the starch grains are easy to see.",
+        es:"Agrega 1 gota de yodo. El yodo pinta el almidón de azul oscuro, así los granos de almidón se ven fácilmente.",
+        vi:"Thêm 1 giọt iodine. Iodine làm tinh bột chuyển màu xanh đen nên dễ thấy các hạt tinh bột." },
+      ST_COVER ],
+    parts:{
+      grain: P(4,  ["Starch grain","Stored food (starch) made by the potato plant. Iodine stains it blue-black."],
+                   ["Grano de almidón","Alimento guardado (almidón) que hizo la planta de papa. El yodo lo tiñe de azul oscuro."],
+                   ["Hạt tinh bột","Thức ăn dự trữ (tinh bột) do cây khoai tây tạo ra. Iodine nhuộm nó màu xanh đen."]),
+      rings: P(40, ["Growth rings","Layers of starch added one at a time around a starting point, like rings in a tree."],
+                   ["Anillos de crecimiento","Capas de almidón añadidas una por una alrededor de un punto, como los anillos de un árbol."],
+                   ["Vân tăng trưởng","Các lớp tinh bột được thêm lần lượt quanh một điểm, giống vòng gỗ của cây."]),
+      wall:  P(10, ["Cell wall pieces","Torn bits of the potato's cell walls. They stay pale because they are not starch."],
+                   ["Pedazos de pared celular","Trocitos rotos de las paredes celulares de la papa. Quedan pálidos porque no son almidón."],
+                   ["Mảnh thành tế bào","Mảnh vỡ của thành tế bào khoai tây. Chúng nhạt màu vì không phải tinh bột."]),
+    },
+    clue:{ en:"Blue-black oval grains with rings, stained with iodine: potato starch.", es:"Granos ovalados azul oscuro con anillos, teñidos con yodo: almidón de papa.", vi:"Hạt bầu dục xanh đen có vân, nhuộm iodine: tinh bột khoai tây." },
+  },
+  yeast: {
+    name:{ en:"Yeast", es:"Levadura", vi:"Nấm men" },
+    kind:"wet", color:0xd8c49a, start:{ x:0, y:0 },
+    steps:[ ST_SLIDE,
+      { tool:"yeast", en:"Put 1 drop of yeast in sugar water in the center of the slide.", es:"Pon 1 gota de levadura en agua con azúcar en el centro del portaobjetos.", vi:"Nhỏ 1 giọt nấm men trong nước đường vào giữa lam kính." },
+      { tool:"blue", en:"Add 1 small drop of methylene blue. Living yeast cells stay clear. Dead cells turn blue.",
+        es:"Agrega 1 gotita de azul de metileno. Las células de levadura vivas se quedan claras. Las muertas se ponen azules.",
+        vi:"Thêm 1 giọt nhỏ xanh methylene. Tế bào nấm men sống vẫn trong suốt. Tế bào chết chuyển màu xanh." },
+      ST_COVER ],
+    parts:{
+      cell: P(40, ["Yeast cell","A single-celled fungus. These living cells stay clear because they break down the blue dye."],
+                  ["Célula de levadura","Un hongo de una sola célula. Las células vivas quedan claras porque deshacen el colorante azul."],
+                  ["Tế bào nấm men","Nấm đơn bào. Tế bào sống vẫn trong suốt vì chúng phân giải thuốc nhuộm xanh."]),
+      bud:  P(40, ["Bud","A small new cell growing out of a yeast cell. This is budding, a kind of asexual reproduction."],
+                  ["Yema","Una célula nueva y pequeña que crece de una célula de levadura. Esto es gemación, un tipo de reproducción asexual."],
+                  ["Chồi","Một tế bào mới nhỏ mọc ra từ tế bào nấm men. Đây là nảy chồi, một kiểu sinh sản vô tính."]),
+      dead: P(40, ["Dead yeast cell (blue)","A dead cell cannot break down methylene blue, so it stays blue."],
+                  ["Célula de levadura muerta (azul)","Una célula muerta no puede deshacer el azul de metileno, así que queda azul."],
+                  ["Tế bào nấm men chết (xanh)","Tế bào chết không phân giải được xanh methylene nên vẫn có màu xanh."]),
+    },
+    clue:{ en:"Tiny clear ovals, some budding and a few blue: yeast.", es:"Óvalos claros diminutos, algunos con yemas y unos pocos azules: levadura.", vi:"Những hình bầu dục nhỏ trong suốt, một số nảy chồi và vài cái màu xanh: nấm men." },
+  },
+  redonion: {
+    name:{ en:"Red onion skin", es:"Piel de cebolla morada", vi:"Biểu bì hành tím" },
+    kind:"wet", color:0xb0456e, start:{ x:.02, y:.01 },
+    steps:[ ST_SLIDE, ST_WATER,
+      { tool:"redonion", en:"Peel the thin, colored skin from the OUTSIDE of a red onion layer. Lay it flat in the water. No stain is needed: the cells are already colored.",
+        es:"Despega la piel delgada y de color del LADO DE AFUERA de una capa de cebolla morada. Ponla plana en el agua. No necesita colorante: las células ya tienen color.",
+        vi:"Lột lớp biểu bì mỏng có màu ở MẶT NGOÀI của vảy hành tím. Đặt phẳng trong giọt nước. Không cần nhuộm: tế bào đã có màu sẵn." },
+      ST_COVER ],
+    parts:{
+      wall: P(4, ["Cell wall","The stiff outer layer of each plant cell. It gives the cells their brick shape."],
+                 ["Pared celular","La capa externa y rígida de cada célula vegetal. Les da a las células su forma de ladrillo."],
+                 ["Thành tế bào","Lớp ngoài cứng của mỗi tế bào thực vật. Nó làm tế bào có hình viên gạch."]),
+      vac:  P(10, ["Central vacuole (purple)","The big sac that fills the cell. The purple color is a pigment called anthocyanin stored inside it."],
+                  ["Vacuola central (morada)","El saco grande que llena la célula. El color morado es un pigmento llamado antocianina guardado adentro."],
+                  ["Không bào trung tâm (tím)","Túi lớn chiếm gần hết tế bào. Màu tím là sắc tố anthocyanin được chứa bên trong."]),
+      nuc:  P(40, ["Nucleus","The clear, round spot pushed to one side. It holds the cell's DNA."],
+                  ["Núcleo","La mancha redonda y clara empujada a un lado. Guarda el ADN de la célula."],
+                  ["Nhân","Chấm tròn, trong suốt bị đẩy sang một bên. Nó chứa DNA của tế bào."]),
+    },
+    clue:{ en:"Brick-shaped cells filled with purple color, no stain: red onion skin.", es:"Células con forma de ladrillo llenas de color morado, sin colorante: piel de cebolla morada.", vi:"Tế bào hình viên gạch đầy màu tím, không nhuộm: biểu bì hành tím." },
+  },
+  hair: {
+    name:{ en:"Human hair", es:"Cabello humano", vi:"Tóc người" },
+    kind:"wet", color:0x4a3626, start:{ x:0, y:0 },
+    steps:[ ST_SLIDE, ST_WATER,
+      { tool:"hair", en:"Pull out one hair (or use one from a brush). Lay a short piece flat in the water.",
+        es:"Arranca un cabello (o usa uno de un cepillo). Pon un pedazo corto plano en el agua.",
+        vi:"Nhổ một sợi tóc (hoặc lấy từ lược). Đặt một đoạn ngắn nằm phẳng trong giọt nước." },
+      ST_COVER ],
+    parts:{
+      cuticle: P(40, ["Cuticle","The outside of the hair: thin, clear scales that overlap like roof shingles."],
+                     ["Cutícula","La parte de afuera del cabello: escamas delgadas y claras que se enciman como tejas de techo."],
+                     ["Lớp biểu bì tóc","Mặt ngoài sợi tóc: các vảy mỏng, trong, xếp chồng như ngói lợp nhà."]),
+      cortex:  P(10, ["Cortex","The thick middle layer. It holds the pigment that gives hair its color."],
+                     ["Corteza","La capa gruesa del medio. Tiene el pigmento que le da color al cabello."],
+                     ["Lớp vỏ tóc","Lớp giữa dày. Nó chứa sắc tố tạo màu cho tóc."]),
+      medulla: P(10, ["Medulla","The dark core down the center. Some hairs have it, some don't."],
+                     ["Médula","El centro oscuro a lo largo del cabello. Algunos cabellos lo tienen y otros no."],
+                     ["Lõi tóc","Phần lõi sẫm màu ở giữa. Có sợi tóc có, có sợi không."]),
+    },
+    clue:{ en:"One long brown strand with scales on the edge: a human hair.", es:"Una hebra larga y café con escamas en el borde: un cabello humano.", vi:"Một sợi dài màu nâu có vảy ở mép: tóc người." },
+  },
+
+  // ===================== PREPARED SLIDES =====================
+  blood: {
+    name:{ en:"Human blood", es:"Sangre humana", vi:"Máu người" },
+    kind:"prepared", color:0xc8505a, start:{ x:0, y:0 },
+    steps:BOX({ en:"human blood smear", es:"frotis de sangre humana", vi:"phết máu người" }),
+    parts:{
+      rbc:  P(40, ["Red blood cell","Carries oxygen. Human red blood cells are round, thinner in the middle, and have NO nucleus."],
+                  ["Glóbulo rojo","Transporta oxígeno. Los glóbulos rojos humanos son redondos, más delgados en el centro y NO tienen núcleo."],
+                  ["Hồng cầu","Vận chuyển oxy. Hồng cầu người hình tròn, mỏng ở giữa và KHÔNG có nhân."]),
+      wbc:  P(40, ["White blood cell","Fights germs. It is bigger, and its nucleus is stained purple. There are far fewer of them."],
+                  ["Glóbulo blanco","Combate los microbios. Es más grande y su núcleo está teñido de morado. Hay muchos menos."],
+                  ["Bạch cầu","Chống lại vi trùng. Nó to hơn và nhân bắt màu tím. Số lượng ít hơn nhiều."]),
+      plate:P(40, ["Platelets","Tiny cell pieces that help blood clot when you get a cut."],
+                  ["Plaquetas","Pedacitos de célula diminutos que ayudan a que la sangre coagule cuando te cortas."],
+                  ["Tiểu cầu","Những mảnh tế bào rất nhỏ giúp máu đông khi em bị đứt tay."]),
+    },
+    clue:{ en:"Lots of small pink round cells with no nucleus, a few purple ones: human blood.", es:"Muchas células rosadas, pequeñas y redondas sin núcleo, y unas pocas moradas: sangre humana.", vi:"Rất nhiều tế bào hồng tròn nhỏ không nhân, vài tế bào tím: máu người." },
+  },
+  frogblood: {
+    name:{ en:"Frog blood", es:"Sangre de rana", vi:"Máu ếch" },
+    kind:"prepared", color:0xc4607a, start:{ x:0, y:0 },
+    steps:BOX({ en:"frog blood smear", es:"frotis de sangre de rana", vi:"phết máu ếch" }),
+    parts:{
+      rbc: P(10, ["Red blood cell","Carries oxygen. Frog red blood cells are oval and DO have a nucleus (human ones do not)."],
+                 ["Glóbulo rojo","Transporta oxígeno. Los glóbulos rojos de la rana son ovalados y SÍ tienen núcleo (los humanos no)."],
+                 ["Hồng cầu","Vận chuyển oxy. Hồng cầu ếch hình bầu dục và CÓ nhân (hồng cầu người thì không)."]),
+      nuc: P(40, ["Nucleus","The dark oval in the middle of each red blood cell. It holds the cell's DNA."],
+                 ["Núcleo","El óvalo oscuro en el centro de cada glóbulo rojo. Guarda el ADN de la célula."],
+                 ["Nhân","Hình bầu dục sẫm màu ở giữa mỗi hồng cầu. Nó chứa DNA của tế bào."]),
+      wbc: P(40, ["White blood cell","Fights germs. Round, with a large purple nucleus."],
+                 ["Glóbulo blanco","Combate los microbios. Es redondo, con un núcleo morado grande."],
+                 ["Bạch cầu","Chống lại vi trùng. Hình tròn, có nhân lớn màu tím."]),
+    },
+    clue:{ en:"Oval red cells, each with a dark nucleus: frog blood.", es:"Células rojas ovaladas, cada una con un núcleo oscuro: sangre de rana.", vi:"Hồng cầu bầu dục, mỗi tế bào có nhân sẫm: máu ếch." },
+  },
+  leaf: {
+    name:{ en:"Leaf cross-section", es:"Corte transversal de hoja", vi:"Lát cắt ngang lá" },
+    kind:"prepared", color:0x6aa84f, start:{ x:0, y:0 },
+    steps:BOX({ en:"leaf cross-section", es:"corte transversal de hoja", vi:"lát cắt ngang lá" }),
+    parts:{
+      upper:   P(10, ["Upper epidermis","The clear top layer of cells. It protects the leaf. A waxy cuticle on top keeps water in."],
+                     ["Epidermis superior","La capa de células clara de arriba. Protege la hoja. Una cutícula cerosa encima guarda el agua."],
+                     ["Biểu bì trên","Lớp tế bào trong suốt ở trên. Nó bảo vệ lá. Lớp cutin sáp phía trên giữ nước."]),
+      palisade:P(10, ["Palisade layer","Tall cells packed with chloroplasts, right under the top. Most photosynthesis happens here."],
+                     ["Capa en empalizada","Células altas llenas de cloroplastos, justo debajo de arriba. Aquí ocurre la mayor parte de la fotosíntesis."],
+                     ["Mô giậu","Các tế bào cao chứa đầy lục lạp, ngay dưới mặt trên. Phần lớn quang hợp diễn ra ở đây."]),
+      spongy:  P(10, ["Spongy layer","Loose, round cells with air spaces between them, so gases can move through the leaf."],
+                     ["Capa esponjosa","Células redondas y sueltas con espacios de aire entre ellas, para que los gases se muevan por la hoja."],
+                     ["Mô xốp","Tế bào tròn, xếp lỏng với khoảng trống chứa khí, giúp khí di chuyển trong lá."]),
+      stoma:   P(40, ["Stoma and guard cells","A tiny opening on the bottom of the leaf. Two guard cells open and close it to let CO₂ in and water vapor out."],
+                     ["Estoma y células guardianas","Una abertura diminuta en la parte de abajo de la hoja. Dos células guardianas la abren y la cierran para dejar entrar CO₂ y salir vapor de agua."],
+                     ["Khí khổng và tế bào hạt đậu","Lỗ nhỏ ở mặt dưới lá. Hai tế bào hạt đậu đóng mở để CO₂ đi vào và hơi nước đi ra."]),
+      vein:    P(10, ["Vein (xylem and phloem)","Tubes that carry water in (xylem) and sugar out (phloem)."],
+                     ["Nervadura (xilema y floema)","Tubos que llevan agua hacia adentro (xilema) y azúcar hacia afuera (floema)."],
+                     ["Gân lá (mạch gỗ và mạch rây)","Các ống dẫn nước vào (mạch gỗ) và đưa đường đi (mạch rây)."]),
+    },
+    clue:{ en:"Layers of cells: a green row of tall cells on top and loose cells below: a leaf cross-section.", es:"Capas de células: una fila verde de células altas arriba y células sueltas abajo: corte de hoja.", vi:"Các lớp tế bào: hàng tế bào cao màu xanh ở trên và tế bào xếp lỏng ở dưới: lát cắt lá." },
+  },
+  bacteria: {
+    name:{ en:"Bacteria (3 shapes)", es:"Bacterias (3 formas)", vi:"Vi khuẩn (3 hình dạng)" },
+    kind:"prepared", color:0x7a4fa0, start:{ x:0, y:0 },
+    steps:BOX({ en:"bacteria (3 types)", es:"bacterias (3 tipos)", vi:"vi khuẩn (3 loại)" }),
+    parts:{
+      cocci:   P(40, ["Cocci (round)","Round bacteria. They are often in pairs, chains or clusters."],
+                     ["Cocos (redondas)","Bacterias redondas. Suelen estar en pares, cadenas o grupos."],
+                     ["Cầu khuẩn (hình tròn)","Vi khuẩn hình tròn. Chúng thường đi thành cặp, chuỗi hoặc chùm."]),
+      bacilli: P(40, ["Bacilli (rods)","Rod-shaped bacteria, like tiny pills."],
+                     ["Bacilos (bastones)","Bacterias con forma de bastón, como pastillas diminutas."],
+                     ["Trực khuẩn (hình que)","Vi khuẩn hình que, giống những viên thuốc nhỏ."]),
+      spirilla:P(40, ["Spirilla (spirals)","Spiral or corkscrew-shaped bacteria."],
+                     ["Espirilos (espirales)","Bacterias con forma de espiral o sacacorchos."],
+                     ["Xoắn khuẩn (hình xoắn)","Vi khuẩn hình xoắn ốc hoặc đồ mở nút chai."]),
+    },
+    clue:{ en:"Very tiny stained dots, rods and spirals: bacteria.", es:"Puntitos, bastones y espirales teñidos muy diminutos: bacterias.", vi:"Những chấm, que và xoắn rất nhỏ được nhuộm: vi khuẩn." },
+  },
+  muscle: {
+    name:{ en:"Muscle tissue (3 types)", es:"Tejido muscular (3 tipos)", vi:"Mô cơ (3 loại)" },
+    kind:"prepared", color:0xc0607a, start:{ x:0, y:0 },
+    steps:BOX({ en:"muscle tissue (3 types)", es:"tejido muscular (3 tipos)", vi:"mô cơ (3 loại)" }),
+    parts:{
+      skeletal:P(10, ["Skeletal muscle","Long fibers with stripes (striations) and many nuclei at the edges. It moves your bones. You control it."],
+                     ["Músculo esquelético","Fibras largas con rayas (estrías) y muchos núcleos en los bordes. Mueve tus huesos. Tú lo controlas."],
+                     ["Cơ vân (cơ xương)","Sợi dài có vân ngang và nhiều nhân ở mép. Nó cử động xương. Em điều khiển được."]),
+      smooth:  P(10, ["Smooth muscle","Spindle-shaped cells with one nucleus and no stripes. Found in the stomach and blood vessels. It works on its own."],
+                     ["Músculo liso","Células en forma de huso con un solo núcleo y sin rayas. Está en el estómago y los vasos sanguíneos. Trabaja solo."],
+                     ["Cơ trơn","Tế bào hình thoi có một nhân, không có vân. Có ở dạ dày và mạch máu. Nó tự hoạt động."]),
+      cardiac: P(10, ["Cardiac muscle","Branched, striped cells joined by dark lines (intercalated discs). Only in the heart."],
+                     ["Músculo cardíaco","Células ramificadas con rayas, unidas por líneas oscuras (discos intercalares). Solo en el corazón."],
+                     ["Cơ tim","Tế bào phân nhánh, có vân, nối với nhau bằng các vạch sẫm (đĩa nối). Chỉ có ở tim."]),
+    },
+    clue:{ en:"Three kinds of long, pink cells: some striped, some spindle-shaped, some branched: muscle tissue.", es:"Tres tipos de células largas y rosadas: unas con rayas, otras en forma de huso y otras ramificadas: tejido muscular.", vi:"Ba loại tế bào dài màu hồng: có vân, hình thoi và phân nhánh: mô cơ." },
+  },
+  neuron: {
+    name:{ en:"Nerve cell (neuron)", es:"Célula nerviosa (neurona)", vi:"Tế bào thần kinh (nơ-ron)" },
+    kind:"prepared", color:0x7a4f9a, start:{ x:0, y:0 },
+    steps:BOX({ en:"nerve cell (neuron)", es:"célula nerviosa (neurona)", vi:"tế bào thần kinh (nơ-ron)" }),
+    parts:{
+      body:    P(10, ["Cell body","The main part of the neuron. It holds the nucleus."],
+                     ["Cuerpo celular","La parte principal de la neurona. Tiene el núcleo."],
+                     ["Thân nơ-ron","Phần chính của nơ-ron. Nó chứa nhân."]),
+      nuc:     P(40, ["Nucleus","The round spot in the cell body. It controls the cell."],
+                     ["Núcleo","La mancha redonda en el cuerpo celular. Controla la célula."],
+                     ["Nhân","Chấm tròn trong thân nơ-ron. Nó điều khiển tế bào."]),
+      dendrite:P(10, ["Dendrites","Short branches that RECEIVE messages from other cells."],
+                     ["Dendritas","Ramas cortas que RECIBEN mensajes de otras células."],
+                     ["Sợi nhánh","Các nhánh ngắn NHẬN tín hiệu từ tế bào khác."]),
+      axon:    P(10, ["Axon","One long fiber that SENDS messages away from the cell body."],
+                     ["Axón","Una fibra larga que ENVÍA mensajes lejos del cuerpo celular."],
+                     ["Sợi trục","Một sợi dài GỬI tín hiệu đi xa khỏi thân nơ-ron."]),
+    },
+    clue:{ en:"Star-shaped cell bodies with long branching fibers: nerve cells.", es:"Cuerpos celulares en forma de estrella con fibras largas y ramificadas: neuronas.", vi:"Thân tế bào hình sao với những sợi dài phân nhánh: tế bào thần kinh." },
+  },
+  plankton: {
+    name:{ en:"Ocean plankton", es:"Plancton marino", vi:"Sinh vật phù du biển" },
+    kind:"prepared", color:0x6b9bb0, start:{ x:0, y:0 },
+    steps:BOX({ en:"marine plankton", es:"plancton marino", vi:"sinh vật phù du biển" }),
+    parts:{
+      diatom: P(10, ["Diatom (phytoplankton)","A single-celled alga in a glass-like silica shell. Diatoms make a large share of Earth's oxygen."],
+                    ["Diatomea (fitoplancton)","Un alga de una célula en una concha de sílice como de vidrio. Las diatomeas producen gran parte del oxígeno de la Tierra."],
+                    ["Tảo silic (thực vật phù du)","Tảo đơn bào trong vỏ silic giống thủy tinh. Tảo silic tạo ra một phần lớn oxy của Trái Đất."]),
+      dino:   P(40, ["Dinoflagellate (phytoplankton)","A single cell with armor plates and two flagella. Some cause red tides; some glow in the dark."],
+                    ["Dinoflagelado (fitoplancton)","Una célula con placas de armadura y dos flagelos. Algunos causan mareas rojas; otros brillan en la oscuridad."],
+                    ["Tảo giáp (thực vật phù du)","Tế bào có các tấm giáp và hai roi. Một số gây thủy triều đỏ; một số phát sáng trong bóng tối."]),
+      copepod:P(4,  ["Copepod (zooplankton)","A tiny crustacean with long antennae. It eats phytoplankton and is food for fish and whales."],
+                    ["Copépodo (zooplancton)","Un crustáceo diminuto con antenas largas. Come fitoplancton y es alimento de peces y ballenas."],
+                    ["Chân chèo (động vật phù du)","Giáp xác rất nhỏ có râu dài. Nó ăn thực vật phù du và là thức ăn của cá và cá voi."]),
+    },
+    clue:{ en:"Glassy shells, armored cells and a tiny crustacean with long antennae: ocean plankton.", es:"Conchas como de vidrio, células con armadura y un crustáceo diminuto con antenas largas: plancton marino.", vi:"Vỏ như thủy tinh, tế bào có giáp và một con giáp xác nhỏ râu dài: sinh vật phù du." },
+  },
+  whitefish: {
+    name:{ en:"Whitefish blastula (mitosis)", es:"Blástula de pez blanco (mitosis)", vi:"Phôi nang cá trắng (nguyên phân)" },
+    kind:"prepared", color:0x9a6aa8, start:{ x:0, y:0 },
+    steps:BOX({ en:"whitefish blastula", es:"blástula de pez blanco", vi:"phôi nang cá trắng" }),
+    parts:{
+      cell: P(10, ["Animal cell","An early fish embryo is a ball of cells that divide fast, so many are in mitosis. Animal cells have no cell wall."],
+                  ["Célula animal","Un embrión de pez joven es una bola de células que se dividen rápido, por eso muchas están en mitosis. Las células animales no tienen pared celular."],
+                  ["Tế bào động vật","Phôi cá non là một khối tế bào phân chia nhanh, nên nhiều tế bào đang nguyên phân. Tế bào động vật không có thành tế bào."]),
+      spindle: P(40, ["Spindle fibers","Thin fibers that pull the chromosomes apart. Each end has a centriole (animal cells only)."],
+                     ["Fibras del huso","Fibras delgadas que separan los cromosomas. Cada extremo tiene un centriolo (solo en células animales)."],
+                     ["Thoi phân bào","Các sợi mảnh kéo nhiễm sắc thể tách ra. Mỗi đầu có một trung tử (chỉ ở tế bào động vật)."]),
+    },
+    stages:{
+      inter:{ en:["Interphase","The cell grows and copies its DNA. You see a round nucleus but no chromosomes yet."],
+              es:["Interfase","La célula crece y copia su ADN. Se ve un núcleo redondo, todavía sin cromosomas."],
+              vi:["Kỳ trung gian","Tế bào lớn lên và nhân đôi DNA. Thấy nhân tròn nhưng chưa thấy nhiễm sắc thể."] },
+      pro:  { en:["Prophase","Chromosomes thicken and spindle fibers start to form between the centrioles."],
+              es:["Profase","Los cromosomas se hacen gruesos y las fibras del huso empiezan a formarse entre los centriolos."],
+              vi:["Kỳ đầu","Nhiễm sắc thể dày lên và thoi phân bào bắt đầu hình thành giữa các trung tử."] },
+      meta: { en:["Metaphase","Chromosomes line up across the middle, held by the spindle fibers."],
+              es:["Metafase","Los cromosomas se alinean en el centro, sujetos por las fibras del huso."],
+              vi:["Kỳ giữa","Nhiễm sắc thể xếp hàng ở giữa, được thoi phân bào giữ."] },
+      ana:  { en:["Anaphase","Chromosome copies are pulled to opposite ends of the cell."],
+              es:["Anafase","Las copias de los cromosomas se jalan hacia los extremos opuestos."],
+              vi:["Kỳ sau","Các bản sao nhiễm sắc thể bị kéo về hai đầu tế bào."] },
+      telo: { en:["Telophase and cytokinesis","Two nuclei form and the cell pinches in the middle (cleavage furrow) to make two cells. No cell plate, because animal cells have no wall."],
+              es:["Telofase y citocinesis","Se forman dos núcleos y la célula se estrecha en el centro (surco de segmentación) para formar dos células. No hay placa celular porque las células animales no tienen pared."],
+              vi:["Kỳ cuối và phân chia tế bào chất","Hai nhân hình thành và tế bào thắt lại ở giữa (rãnh phân cắt) để tạo hai tế bào. Không có tấm tế bào vì tế bào động vật không có thành."] },
+    },
+    clue:{ en:"Round animal cells, many with chromosomes and spindles: a whitefish blastula.", es:"Células animales redondas, muchas con cromosomas y husos: blástula de pez blanco.", vi:"Tế bào động vật tròn, nhiều tế bào có nhiễm sắc thể và thoi: phôi nang cá trắng." },
+  },
+});
+SPEC_IDS.length = 0; SPEC_IDS.push(...Object.keys(SPECIMENS));
+
+// words for the new Prepared slides button
+Object.assign(T.en, { slides:"Prepared slides", pickPrepared:"Pick a prepared slide:", mitosisSwAnimal:"Mitosis stages" });
+Object.assign(T.es, { slides:"Portaobjetos preparados", pickPrepared:"Elige un portaobjetos preparado:", mitosisSwAnimal:"Etapas de la mitosis" });
+Object.assign(T.vi, { slides:"Tiêu bản làm sẵn", pickPrepared:"Chọn một tiêu bản làm sẵn:", mitosisSwAnimal:"Các kỳ nguyên phân" });
 
 /* =====================================================================
    Microscope 3D Lab — the 3D MODEL (built with three.js, no photos)
@@ -1116,7 +1456,7 @@ const Scope = (function(){
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     scene = new THREE.Scene();
-    camera = new THREE.PerspectiveCamera(32, 0.8, 1, 400);
+    camera = new THREE.PerspectiveCamera(32, 0.8, 4, 260);   // tighter near/far = sharper depth (less flicker)
 
     // Soft "studio" reflections so the metal parts look like metal.
     const pm = new THREE.PMREMGenerator(renderer);
@@ -1134,7 +1474,7 @@ const Scope = (function(){
     sun.position.set(-18, 40, 24); sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
     Object.assign(sun.shadow.camera, { left:-20, right:20, top:25, bottom:-15, near:5, far:90 });
-    sun.shadow.bias = -0.0008;
+    sun.shadow.bias = -0.0008; sun.shadow.normalBias = .04;   // no shimmering shadow stripes at low angles
     scene.add(sun);
     const fill = new THREE.DirectionalLight(0xdfe9ff, .5); fill.position.set(22, 18, -10); scene.add(fill);
 
@@ -1154,8 +1494,10 @@ const Scope = (function(){
     // ---- BASE: grey bottom + white top ----
     mesh(flatSlab(roundRect(13.4, 17.4, 2.6), 1.2, .25), M.grey, "base", root).position.set(0, 0.25, 0.5);
     mesh(flatSlab(roundRect(12.6, 16.6, 2.4), 0.9, .4), M.white, "base", root).position.set(0, 1.55, 0.5);
-    // grip groove on the front of the base (decoration, part of the base)
-    const groove = mesh(new THREE.BoxGeometry(4, .35, .3), M.black, "base", root); groove.position.set(-2.5, 1.1, 9.15);
+    // LIGHT DIMMER (brightness control): ridged wheel set into the front of the base, left side (Jaime's photo)
+    mesh(new THREE.BoxGeometry(3.0, 1.0, .3), M.black, "dimmer", root).position.set(-3.0, 1.0, 9.02);              // dark slot
+    const dimmerWheel = mesh(knurl(new THREE.CylinderGeometry(.62, .62, 2.6, 48), 22, .05), M.matte, "dimmer", root);
+    dimmerWheel.rotation.z = Math.PI / 2; dimmerWheel.position.set(-3.0, 1.0, 8.98);
     // POWER SWITCH: small oval push button on TOP of the base, centered right in front of the light (Jaime)
     const powerRing = mesh(new THREE.CylinderGeometry(.78, .82, .14, 32), M.grey, "power", root); powerRing.scale.set(1.45, 1, 1); powerRing.position.set(0, 2.9, 6.3);
     const powerWheel = mesh(new THREE.CylinderGeometry(.6, .66, .32, 32), M.matte, "power", root); powerWheel.scale.set(1.45, 1, 1); powerWheel.position.set(0, 3.02, 6.3);
@@ -1178,12 +1520,12 @@ const Scope = (function(){
     armGeo.translate(0, 0, -2); armGeo.rotateY(-Math.PI/2);       // side shape -> y–z plane; thickness along x
     mesh(armGeo, M.white, "arm", root);
     // metal focus rack on the front of the arm (the stage slides on it)
-    mesh(new THREE.BoxGeometry(1.6, 11, .25), M.chrome, null, root).position.set(0, 9.5, -2.45);
+    mesh(new THREE.BoxGeometry(1.6, 11, .25), M.chrome, null, root).position.set(0, 9.5, -2.0);   // in FRONT of the arm (it used to overlap the arm's rounded edge and flicker)
 
     // ---- HEAD: white dome with a black ring, plus a neck down to the nosepiece ----
     const headG = new THREE.SphereGeometry(2.9, 48, 32); headG.scale(1, .85, 1);
     mesh(headG, M.white, "head", root).position.set(0, 21.4, 2.6);
-    mesh(new THREE.CylinderGeometry(2.93, 2.93, .38, 48), M.black, "head", root).position.set(0, 21.85, 2.6);
+    mesh(new THREE.CylinderGeometry(2.96, 2.96, .38, 48), M.black, "head", root).position.set(0, 21.85, 2.6);
     mesh(new THREE.CylinderGeometry(1.55, 1.75, 1.9, 40), M.white, "head", root).position.set(0, 19.4, 3.0);
 
     // ---- BODY TUBE + EYEPIECE (leaning 45° toward the front) ----
@@ -1218,7 +1560,7 @@ const Scope = (function(){
       const id = o.id;
       mesh(knurl(new THREE.CylinderGeometry(.82, .82, 1.0, 64), 24, .025), M.chrome, id, tiltG).position.y = -.5;
       const bandMat = new THREE.MeshStandardMaterial({ color:o.band, roughness:.35 });
-      mesh(new THREE.CylinderGeometry(.84, .84, .2, 48), bandMat, id, tiltG).position.y = -1.08;
+      mesh(new THREE.CylinderGeometry(.89, .89, .2, 48), bandMat, id, tiltG).position.y = -1.08;   // wider than the ridged collar so the color band never flickers
       const body = mesh(new THREE.CylinderGeometry(.74, .68, len, 48), M.silver, id, tiltG); body.position.y = -1.18 - len/2;
       mesh(new THREE.CylinderGeometry(.66, .6, .12, 32), i === 2 ? M.black : M.chrome, id, tiltG).position.y = -1.18 - len - .06;
       mesh(new THREE.CircleGeometry(.36, 24), M.lens, id, tiltG).position.set(0, -1.18 - len - .125, 0);
@@ -1259,6 +1601,11 @@ const Scope = (function(){
     // glass slide with a pink sample (hidden until "Put a slide on")
     const slide = new THREE.Group(); slide.position.set(0, .62, HOLE.z); slide.visible = false; stage.add(slide);
     const slideGlass = new THREE.Mesh(new THREE.BoxGeometry(7.5, .1, 2.5), M.glass.clone()); slideGlass.userData.part = "stage"; slide.add(slideGlass);
+    // Tapping the slide (once it is on the stage) counts as tapping the stage opening it sits over
+    slideGlass.userData.part = "opening"; pickables.push(slideGlass);
+    // An invisible "lid" over the stage opening so a tap on the hole counts as the stage opening (not the diaphragm under it)
+    const openTap = new THREE.Mesh(new THREE.CylinderGeometry(HOLE.r * 1.5, HOLE.r * 1.5, .06, 24), new THREE.MeshBasicMaterial({ transparent:true, opacity:0, depthWrite:false, colorWrite:false }));
+    openTap.position.set(HOLE.x, .5, HOLE.z); openTap.userData.part = "opening"; openTap.userData.noBlock = true; stage.add(openTap); pickables.push(openTap);
     const sample = new THREE.Mesh(new THREE.BoxGeometry(1.1, .02, 1.1), new THREE.MeshStandardMaterial({ color:0xe58fb1, roughness:.6, transparent:true, opacity:.85 }));
     sample.position.y = .06; slide.add(sample);
     const label = new THREE.Mesh(new THREE.BoxGeometry(1.8, .02, 2.4), new THREE.MeshStandardMaterial({ color:0xf4f1e8, roughness:.8 }));
@@ -1273,14 +1620,15 @@ const Scope = (function(){
     glow.position.set(HOLE.x, .3, HOLE.z); glow.raycast = () => {}; stage.add(glow);
 
     // ---- FOCUS KNOBS (one on each side): black ridged ring + blue cap ----
-    const knobs = [];
+    const knobs = [], fineGroups = [];
     [-1, 1].forEach(side => {
       const g = new THREE.Group(); g.position.set(side * 2.55, 7, -5); root.add(g);
       const ring = mesh(knurl(new THREE.CylinderGeometry(2.45, 2.45, 1.3, 96), 30, .07), M.matte, "coarse", g);   // black ridged ring = COARSE focus
       ring.rotation.z = Math.PI/2; ring.position.x = side * .75;
-      const cap = mesh(new THREE.CylinderGeometry(2.05, 2.15, .6, 64), M.blue, "fine", g);       // blue center = FINE focus
+      const fg = new THREE.Group(); g.add(fg); fineGroups.push(fg);                                // fine knob spins on its own too
+      const cap = mesh(new THREE.CylinderGeometry(2.05, 2.15, .6, 64), M.blue, "fine", fg);       // blue center = FINE focus
       cap.rotation.z = Math.PI/2; cap.position.x = side * 1.65;
-      const nub = mesh(new THREE.BoxGeometry(.2, .3, 1.2), M.blue, "fine", g);   // a mark so you can SEE the knob turn
+      const nub = mesh(new THREE.BoxGeometry(.2, .3, 1.2), M.blue, "fine", fg);   // a mark so you can SEE the knob turn
       nub.position.set(side * 1.98, 1.2, 0);
       mesh(new THREE.CylinderGeometry(.9, .9, .9, 32), M.white, "arm", g).rotation.z = Math.PI/2;
       knobs.push(g);
@@ -1307,6 +1655,7 @@ const Scope = (function(){
       fine:      [anchor(knobs[0], -1.9, 0, 0), anchor(knobs[1], 1.9, 0, 0)],
       light:     [anchor(lamp, -1.6, 1.4, 1.0), anchor(lamp, 1.6, 1.4, 1.0)],
       power:     [anchor(root, 0, 3.05, 6.3)],
+      dimmer:    [anchor(root, -3.0, 1.0, 9.62)],
       base:      [anchor(root, -4.5, 2.0, 7.6), anchor(root, 4.5, 2.0, 7.6)],
     };
 
@@ -1372,15 +1721,16 @@ const Scope = (function(){
     handArm.visible = handBase.visible = false;
     S.hands = { arm:{ g:handArm, from:new THREE.Vector3(0, 0, -6), p:0, on:false }, base:{ g:handBase, from:new THREE.Vector3(-6, -1, 0), p:0, on:false } };
 
-    S.powerWheel = powerWheel;
+    S.powerWheel = powerWheel; S.dimmerWheel = dimmerWheel; S.fineGroups = fineGroups;
     Object.assign(S, { renderer, scene, camera, root, nose, turret, objectives, stage, disc, slide, beam, beamMat, glowMat, lensMat, knobs, HOLE, holeSizes, meshesByPart, pickables });
     return S;
   }
 
   // ---------- moving parts ----------
   // The app changes S.state; animate() eases the model toward it a little every frame.
-  S.state = { obj:0, light:false, stageH:.15, disc:2, slide:false };
-  const cur = { turret:0, stageH:.15, disc:0, light:0 };
+  S.state = { obj:0, light:false, stageH:.15, disc:2, slide:false, bright:.8 };   // bright = dimmer wheel (0 dim … 1 brightest)
+  const cur = { bright:.8, turret:0, stageH:.15, disc:0, light:0, fineTurn:0, slideX:0, slideZ:0 };
+  S.fineTurn = 0; S.slideShift = { x:0, z:0 };
   S.targetTurret = 0;
   S.setObjective = function(k){
     const want = -k * 120 * D;
@@ -1402,11 +1752,17 @@ const Scope = (function(){
     const y = 10.2 + cur.stageH * 2.6;            // stage top surface goes from about 10.8 to 13.4 (just under the 40× lens)
     S.stage.position.y = y;
     S.knobs.forEach((g, i) => g.rotation.x = cur.stageH * 4 * Math.PI);
+    // wet-mount sliders: the fine knob turns a lot for a small move, and the slide slides on the stage
+    ease("fineTurn", S.fineTurn || 0); ease("slideX", S.slideShift.x); ease("slideZ", S.slideShift.z);
+    S.fineGroups.forEach(fg => fg.rotation.x = cur.fineTurn * 8 * Math.PI);
+    S.slide.position.x = cur.slideX; S.slide.position.z = S.HOLE.z + cur.slideZ;
     S.disc.rotation.y = cur.disc;
     S.slide.visible = st.slide;
     // light: lens glows, beam shines up from the lamp to the stage, opening glows (dimmer for small disc holes)
-    const holeK = 0.35 + 0.65 * (S.holeSizes[st.disc] / .55);
-    S.lensMat.emissiveIntensity = cur.light * 2.2;
+    ease("bright", st.bright);
+    if (S.dimmerWheel) S.dimmerWheel.rotation.x = cur.bright * 5;   // the wheel rolls as you change the brightness
+    const holeK = (0.35 + 0.65 * (S.holeSizes[st.disc] / .55)) * (.25 + .75 * cur.bright);
+    S.lensMat.emissiveIntensity = cur.light * 2.2 * (.2 + .8 * cur.bright);
     if (S.powerWheel) S.powerWheel.position.y = 3.02 - cur.light * .1;   // the power button sits pressed in while the light is on
     S.beamMat.opacity = cur.light * .09 * holeK;
     S.glowMat.opacity = cur.light * .95 * holeK;
@@ -1488,6 +1844,29 @@ const Spec = (function(){
   function rng(seed){ return function(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   const hash = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   const fovOf = power => 18 / power;
+  // ---- realistic look helpers ----
+  // A "sprite" is a small round picture drawn once (soft shaded blob) and then stamped many times (fast).
+  function sprite(inner, mid, edge, rim){
+    const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d");
+    const gr = x.createRadialGradient(26, 24, 2, 32, 32, 31);
+    gr.addColorStop(0, inner); gr.addColorStop(.55, mid); gr.addColorStop(.9, edge); gr.addColorStop(1, "rgba(0,0,0,0)");
+    x.fillStyle = gr; x.beginPath(); x.arc(32, 32, 31, 0, 7); x.fill();
+    if (rim){ x.strokeStyle = rim; x.lineWidth = 2.5; x.beginPath(); x.arc(32, 32, 27, 0, 7); x.stroke(); }
+    return c;
+  }
+  let SPR = null;
+  function sprites(){ return SPR || (SPR = {
+    chloro: sprite("#9fd77a", "#3f9a2e", "#1f5c18", "rgba(20,60,15,.55)"),
+    cheekNuc: sprite("#5a73c8", "#2c3f97", "#1b2a6e", null),
+    onionNuc: sprite("#e0a659", "#b8792c", "#7c4a12", "rgba(90,50,10,.5)"),
+    rootNuc: sprite("#c27ac6", "#8a3a90", "#5e1f66", null),
+  }); }
+  const stamp = (g, spr, x, y, rx, ry) => g.drawImage(spr, x - rx, y - (ry || rx), rx * 2, (ry || rx) * 2);
+  // grainy texture + uneven light, like a real photo through a microscope
+  let GRAIN = null;
+  function grain(){ if (GRAIN) return GRAIN; const c = document.createElement("canvas"); c.width = c.height = 160; const x = c.getContext("2d"), d = x.createImageData(160, 160), r = rng(99);
+    for (let i = 0; i < d.data.length; i += 4){ const v = 110 + r() * 40; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+    x.putImageData(d, 0, 0); return GRAIN = c; }
 
   // =================== "e" ===================
   const E = (function(){
@@ -1566,7 +1945,7 @@ const Spec = (function(){
         g.fillStyle = "rgba(38,120,30,.95)";
         for (let i = 0; i < n; i++){
           const [cx, cy] = rectPoint(x + .0045, y + .0045, w - .009, h - .009, ph + i * P / n + move + hash(i, k) * .004);
-          if (big){ g.beginPath(); g.ellipse(cx, cy, .0029, .002, (i % 3) * .6, 0, Math.PI * 2); g.fill(); }
+          if (big) stamp(g, sprites().chloro, cx, cy, .0032, .0024);
           else g.fillRect(cx - .002, cy - .002, .004, .004);
         }
         if (big && hash(ri * 7, k) < .5){         // pale nucleus pressed against a wall
@@ -1626,7 +2005,8 @@ const Spec = (function(){
       const L = PA.L * p.s, W = PA.W * p.s;
       g.save(); g.translate(pose.x, pose.y); g.rotate(pose.a);
       g.beginPath(); for (let i = 0; i <= 64; i++){ const [x, y] = paEdge(i / 64 * Math.PI * 2, L, W); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.closePath();
-      g.fillStyle = "rgba(190,205,160,.75)"; g.fill(); g.strokeStyle = "rgba(90,105,70,.9)"; g.lineWidth = Math.max(.0012, 1.2 / v.ppm); g.stroke();
+      const pg = g.createRadialGradient(-L * .1, -W * .15, W * .05, 0, 0, L * .55); pg.addColorStop(0, "rgba(222,232,198,.85)"); pg.addColorStop(.7, "rgba(178,196,146,.8)"); pg.addColorStop(1, "rgba(120,140,95,.85)");
+      g.fillStyle = pg; g.fill(); g.strokeStyle = "rgba(90,105,70,.9)"; g.lineWidth = Math.max(.0012, 1.2 / v.ppm); g.stroke();
       if (v.power >= 10){
         // cilia: short beating hairs all around
         if (v.power === 40){ g.strokeStyle = "rgba(110,125,90,.8)"; g.lineWidth = .0006;
@@ -1683,11 +2063,14 @@ const Spec = (function(){
     for (const c of CH.cells){
       if (!v.near(c.x, c.y, .05)) continue;
       g.beginPath(); c.pts.forEach((p, k) => { const x = c.x + p[0], y = c.y + p[1]; k ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath();
-      g.fillStyle = v.power === 4 ? "rgba(60,100,190,.35)" : "rgba(90,135,215,.24)"; g.fill();
+      if (v.power === 4){ g.fillStyle = "rgba(60,100,190,.35)"; } else {
+        const cg = g.createRadialGradient(c.x + c.nx, c.y + c.ny, .002, c.x, c.y, .045);
+        cg.addColorStop(0, "rgba(120,155,225,.38)"); cg.addColorStop(.6, "rgba(100,140,215,.24)"); cg.addColorStop(1, "rgba(70,110,195,.36)"); g.fillStyle = cg; }
+      g.fill();
       g.strokeStyle = "rgba(40,80,170,.65)"; g.lineWidth = Math.max(.0009, 1 / v.ppm); g.stroke();
       if (v.power === 40){ g.strokeStyle = "rgba(60,100,190,.25)"; g.lineWidth = .0008; g.beginPath();
         g.moveTo(c.x + Math.cos(c.fold) * .018, c.y + Math.sin(c.fold) * .018); g.quadraticCurveTo(c.x + .006, c.y - .006, c.x + Math.cos(c.fold + 2) * .016, c.y + Math.sin(c.fold + 2) * .016); g.stroke(); }
-      if (v.power >= 10){ g.fillStyle = "rgba(25,45,125,.88)"; g.beginPath(); g.ellipse(c.x + c.nx, c.y + c.ny, c.nr, c.nr * .85, c.fold, 0, 7); g.fill(); }
+      if (v.power >= 10) stamp(g, sprites().cheekNuc, c.x + c.nx, c.y + c.ny, c.nr * 1.25, c.nr * 1.05);
     }
   }
   function chNearest(v){ let best = null, bd = 1e9; for (const c of CH.cells){ const d = Math.hypot(c.x - v.px, c.y - v.py); if (d < bd){ bd = d; best = c; } } return bd < fovOf(v.power) * .45 ? best : null; }
@@ -1748,7 +2131,7 @@ const Spec = (function(){
     }
     g.lineCap = "round";
     if (st === "inter"){
-      g.fillStyle = nuc; g.beginPath(); g.arc(cx, cy, s * .28, 0, 7); g.fill();
+      stamp(g, sprites().rootNuc, cx, cy, s * .31);
       g.fillStyle = "rgba(60,10,70,.9)"; g.beginPath(); g.arc(cx + s * .06, cy - s * .05, s * .07, 0, 7); g.fill();   // nucleolus
     } else if (st === "pro"){
       g.strokeStyle = "rgba(120,50,125,.5)"; g.lineWidth = s * .03; g.beginPath(); g.arc(cx, cy, s * .3, 0, 7); g.stroke();
@@ -1810,10 +2193,11 @@ const Spec = (function(){
     g.fillStyle = "rgba(232,200,120,.38)"; g.fill(); g.clip();
     const lw = Math.max(1.1 / v.ppm, v.power === 40 ? .0022 : 0);
     osCells(v, (x, y, w, h, n) => {
-      g.strokeStyle = "rgba(150,95,25,.85)"; g.lineWidth = lw; g.strokeRect(x, y, w, h);
+      if (v.power >= 10){ g.strokeStyle = "rgba(190,130,50,.22)"; g.lineWidth = lw * 3.5; g.strokeRect(x, y, w, h); }   // soft glow along the wall
+      g.strokeStyle = "rgba(140,85,20,.85)"; g.lineWidth = lw; g.strokeRect(x, y, w, h);
       if (v.power >= 10){
         if (v.power === 40){ g.strokeStyle = "rgba(225,190,110,.7)"; g.lineWidth = .003; g.strokeRect(x + .004, y + .004, w - .008, h - .008); }   // thin cytoplasm along the walls
-        g.fillStyle = "rgba(165,100,25,.85)"; g.beginPath(); g.ellipse(x + w * n[0], y + h * n[1], .011, .0085, 0, 0, 7); g.fill();
+        stamp(g, sprites().onionNuc, x + w * n[0], y + h * n[1], .0125, .0098);
         if (v.power === 40){ g.fillStyle = "rgba(110,60,10,.9)"; g.beginPath(); g.arc(x + w * n[0] + .002, y + h * n[1] - .002, .0025, 0, 7); g.fill(); }   // nucleolus
       }
     });
@@ -1855,10 +2239,14 @@ const Spec = (function(){
     if (o.clip !== false){ g.beginPath(); g.arc(W / 2, W / 2, W / 2, 0, Math.PI * 2); g.clip(); }
     if (!o.light){ g.fillStyle = "#050607"; g.fillRect(0, 0, W, W); g.restore(); return v; }
     g.fillStyle = sp.m.bg; g.fillRect(0, 0, W, W);
+    const lit = g.createRadialGradient(W * .45, W * .4, W * .05, W / 2, W / 2, W * .75);       // brighter middle, like the lamp below
+    lit.addColorStop(0, "rgba(255,255,255,.35)"); lit.addColorStop(1, "rgba(120,130,140,.18)"); g.fillStyle = lit; g.fillRect(0, 0, W, W);
     if (o.blur > .3 && "filter" in g) g.filter = `blur(${o.blur.toFixed(1)}px)`;
     // world → screen: turned 180° (that is the microscope's upside-down image)
     g.setTransform(-v.ppm, 0, 0, -v.ppm, W / 2 + o.px * v.ppm, W / 2 + o.py * v.ppm);
     sp.draw(g, v);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.save(); g.globalAlpha = .07; g.globalCompositeOperation = "multiply"; g.fillStyle = g.createPattern(grain(), "repeat"); g.fillRect(0, 0, W, W); g.restore();   // film grain
     g.setTransform(1, 0, 0, 1, 0, 0); if ("filter" in g) g.filter = "none";
     if (o.bright < 1){ g.fillStyle = `rgba(0,0,0,${(1 - o.bright).toFixed(2)})`; g.fillRect(0, 0, W, W); }
     if (o.vignette !== false){ const vg = g.createRadialGradient(W / 2, W / 2, W * .38, W / 2, W / 2, W * .5);
@@ -1882,7 +2270,435 @@ const Spec = (function(){
   const anchor = (id, part, px, py, power, time) => SP[id].anchor(part, view(1000, power, px, py, time || 0));
   const extent = id => SP[id].m.ext;
   const animated = (id, power) => id === "para" || (id === "elodea" && power === 40);
-  return { draw, anchor, extent, animated, view, fovOf };
+  // more specimens are added from slidesdraw.js with Spec.add(id, { m:{ ext, bg }, draw, anchor, animated })
+  const add = (id, o) => { SP[id] = o; };
+  return { draw, anchor, extent, animated:(id, power) => animated(id, power) || !!(SP[id] && SP[id].animated && SP[id].animated(power)),
+           view, fovOf, add, rng, hash, sprite, stamp };
+})();
+
+/* =====================================================================
+   Microscope 3D Lab — DRAWINGS for the extra wet mounts and prepared slides
+   Units: millimeters on the slide (same as specimens.js). Two kinds of drawing:
+   - "item" specimens: a list of things (organisms, cells, layers) drawn where they are.
+   - "pattern" specimens (blood, yeast, bacteria, whitefish): a small square of cells is drawn ONCE
+     and repeated like wallpaper — fast even with thousands of tiny cells.
+   Each item has k = the part key its dot belongs to (see slidesdata.js).
+   ===================================================================== */
+(function(){
+const { rng, hash, sprite, stamp, fovOf } = Spec;
+
+// ---------- generic helpers ----------
+function itemSpec(o){
+  return {
+    m:{ ext:o.ext, bg:o.bg },
+    animated:o.animated,
+    draw(g, v){ if (o.under) o.under(g, v); for (const it of o.items) if (v.near(it.x, it.y, it.R || .1)) o.paint(g, it, v); },
+    anchor(part, v){
+      let best = null, bd = 1e9;
+      for (const it of o.items){ if (it.k !== part && !(it.k2 || []).includes(part)) continue;
+        const p = o.pos ? o.pos(it, v.time, part) : it, d = Math.hypot(p.x - v.px, p.y - v.py); if (d < bd){ bd = d; best = p; } }
+      if (o.anchorOf){ const a = o.anchorOf(part, v); if (a) return a; }
+      return bd < fovOf(v.power) * .42 ? best : null;
+    },
+  };
+}
+// wallpaper: o.S = size of the repeated square (mm); items have x, y in [0, S)
+function patternSpec(o){
+  const cache = {};
+  function tile(ppm, power){
+    const R = Math.max(8, Math.min(2048, Math.round(o.S * ppm))), key = R + ":" + power;
+    if (cache[key]) return cache[key];
+    const c = document.createElement("canvas"); c.width = c.height = R;
+    const g = c.getContext("2d"); g.scale(R / o.S, R / o.S);
+    const v = { ppm:R / o.S, power, near:() => true, time:0 };
+    for (const it of o.items){ const m = it.R || .01;
+      for (const dx of [-o.S, 0, o.S]) for (const dy of [-o.S, 0, o.S]){
+        if (it.x + dx < -m || it.x + dx > o.S + m || it.y + dy < -m || it.y + dy > o.S + m) continue;
+        g.save(); g.translate(dx, dy); o.paint(g, it, v); g.restore(); } }
+    for (const k in cache) delete cache[k];            // keep one at a time (memory)
+    return cache[key] = { c, R };
+  }
+  return {
+    m:{ ext:o.ext, bg:o.bg },
+    draw(g, v){
+      const t = tile(v.ppm, v.power), pat = g.createPattern(t.c, "repeat");
+      pat.setTransform(new DOMMatrix([o.S / t.R, 0, 0, o.S / t.R, 0, 0]));
+      g.fillStyle = pat; g.fillRect(v.x0 - .05, v.y0 - .05, v.x1 - v.x0 + .1, v.y1 - v.y0 + .1);
+    },
+    anchor(part, v){
+      let best = null, bd = 1e9;
+      const want = o.partOf || (it => it.k);
+      for (const it of o.items){ if (want(it) !== part && !(it.k2 || []).includes(part)) continue;
+        const x = it.x + o.S * Math.round((v.px - it.x) / o.S), y = it.y + o.S * Math.round((v.py - it.y) / o.S);
+        const d = Math.hypot(x - v.px, y - v.py); if (d < bd){ bd = d; best = { x:x + (it.ax || 0), y:y + (it.ay || 0) }; } }
+      return best;
+    },
+  };
+}
+const ell = (g, x, y, rx, ry, a, fill, stroke, lw) => { g.beginPath(); g.ellipse(x, y, rx, ry, a || 0, 0, 7); if (fill){ g.fillStyle = fill; g.fill(); } if (stroke){ g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); } };
+const px = (v, n) => n / v.ppm;          // n screen pixels in mm
+// scatter points with a minimum distance (looks like a real smear, no overlaps)
+function scatter(r, n, S, minD){ const pts = []; let tries = 0;
+  while (pts.length < n && tries++ < n * 40){ const x = r() * S, y = r() * S;
+    if (pts.every(p => { let dx = Math.abs(p[0] - x), dy = Math.abs(p[1] - y); dx = Math.min(dx, S - dx); dy = Math.min(dy, S - dy); return dx * dx + dy * dy > minD * minD; })) pts.push([x, y]); }
+  return pts; }
+
+// ---------- sprites (soft shaded blobs) ----------
+let SP2 = null;
+function sp(){ return SP2 || (SP2 = {
+  rbc:   (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d");
+           const gr = x.createRadialGradient(32, 32, 4, 32, 32, 30); gr.addColorStop(0, "#f2c3c6"); gr.addColorStop(.45, "#e48a91"); gr.addColorStop(.85, "#c9505b"); gr.addColorStop(1, "rgba(160,40,50,0)");
+           x.fillStyle = gr; x.beginPath(); x.arc(32, 32, 30, 0, 7); x.fill(); return c; })(),     // pale center = biconcave disc
+  purple: sprite("#9a6ad0", "#5b2a92", "#3c1468", null),
+  blueDead: sprite("#7d9be8", "#3359c4", "#203f99", null),
+  starch: sprite("#5a5f86", "#2b2f52", "#14162e", "rgba(10,10,30,.6)"),
+  green: sprite("#a8dd84", "#4d9e34", "#24601a", null),
+  gold:  sprite("#f0d68a", "#c79a35", "#8a6416", null),
+}); }
+
+// =================== HUMAN BLOOD (pattern) ===================
+{ const r = rng(201), S = .3, items = [];
+  scatter(r, 900, S, .0078).forEach(([x, y]) => items.push({ k:"rbc", x, y, R:.005, s:.0037 + r() * .0005 }));
+  [[.07, .09], [.21, .22]].forEach(([x, y], i) => items.push({ k:"wbc", x, y, R:.008, lobes:3 + i, a:r() * 6 }));
+  for (let i = 0; i < 14; i++) items.push({ k:"plate", x:r() * S, y:r() * S, R:.002 });
+  // remove red cells that sit under a white cell
+  const wb = items.filter(i => i.k === "wbc"); for (let i = items.length - 1; i >= 0; i--) if (items[i].k === "rbc" && wb.some(w => Math.hypot(w.x - items[i].x, w.y - items[i].y) < .009)) items.splice(i, 1);
+  Spec.add("blood", patternSpec({ S, ext:1, bg:"#f1e6e8", items, paint(g, it, v){
+    if (it.k === "rbc") stamp(g, sp().rbc, it.x, it.y, it.s);
+    else if (it.k === "wbc"){ ell(g, it.x, it.y, .0062, .0062, 0, "rgba(206,190,230,.85)", "rgba(120,90,160,.6)", px(v, 1));
+      for (let i = 0; i < it.lobes; i++){ const a = it.a + i * 2.1; stamp(g, sp().purple, it.x + Math.cos(a) * .0022, it.y + Math.sin(a) * .0022, .0021); } }
+    else stamp(g, sp().purple, it.x, it.y, .0011);
+  } })); }
+
+// =================== FROG BLOOD (pattern) ===================
+{ const r = rng(202), S = .4, items = [];
+  scatter(r, 330, S, .02).forEach(([x, y]) => items.push({ k:"rbc", k2:["nuc"], x, y, R:.013, a:r() * 3.14 }));
+  items.push({ k:"wbc", x:.2, y:.12, R:.008 });
+  for (let i = items.length - 2; i >= 0; i--) if (Math.hypot(items[i].x - .2, items[i].y - .12) < .016) items.splice(i, 1);
+  Spec.add("frogblood", patternSpec({ S, ext:1, bg:"#f0e8ea", items,
+    partOf:it => it.k,
+    paint(g, it, v){
+      if (it.k === "rbc"){ ell(g, it.x, it.y, .0115, .0075, it.a, "rgba(226,140,150,.85)", "rgba(170,70,85,.8)", px(v, 1));
+        if (v.power >= 10) ell(g, it.x, it.y, .0038, .0024, it.a, "rgba(90,40,120,.9)"); }
+      else { ell(g, it.x, it.y, .0065, .0065, 0, "rgba(210,195,230,.9)", "rgba(120,90,160,.6)", px(v, 1)); stamp(g, sp().purple, it.x, it.y, .0045); }
+    } }));
+  // nucleus dots point at a red cell's nucleus (same place as the cell)
+  const base = Spec.anchor; }
+
+// =================== YEAST (pattern; methylene blue: dead cells blue) ===================
+{ const r = rng(203), S = .15, items = [];
+  scatter(r, 260, S, .0065).forEach(([x, y]) => { const dead = r() < .08, bud = !dead && r() < .25, a = r() * 6.3;
+    items.push({ k:dead ? "dead" : "cell", x, y, R:.005, a, bud, dead });
+    if (bud) items.push({ k:"bud", x:x + Math.cos(a) * .0031, y:y + Math.sin(a) * .0031, R:.002, a, ax:0, ay:0, only:true }); });
+  Spec.add("yeast", patternSpec({ S, ext:1, bg:"#eef0f2", items, paint(g, it, v){
+    if (it.only){ ell(g, it.x, it.y, .0011, .0009, it.a, "rgba(235,238,240,.9)", "rgba(110,120,130,.9)", px(v, 1)); return; }
+    if (it.dead) stamp(g, sp().blueDead, it.x, it.y, .0024, .002);
+    else ell(g, it.x, it.y, .0022, .0018, it.a, "rgba(240,242,244,.85)", "rgba(100,110,120,.85)", px(v, 1.2));
+    if (v.power >= 40 && !it.dead) ell(g, it.x + .0005, it.y - .0003, .0006, .0006, 0, "rgba(160,170,180,.5)");   // vacuole
+  } })); }
+
+// =================== BACTERIA (pattern: 3 shapes in groups, crystal violet) ===================
+{ const r = rng(204), S = .08, items = [];
+  for (let gI = 0; gI < 14; gI++){ const cx = r() * S, cy = r() * S, kind = ["cocci","bacilli","spirilla"][gI % 3];
+    for (let i = 0; i < (kind === "cocci" ? 22 : 9); i++){
+      const a = r() * 6.3, d = r() * .006;
+      items.push({ k:kind, x:cx + Math.cos(a) * d, y:cy + Math.sin(a) * d, R:.004, a:r() * 3.14, chain:kind === "cocci" && r() < .5 }); } }
+  Spec.add("bacteria", patternSpec({ S, ext:1, bg:"#f3eef4", items, paint(g, it, v){
+    const col = "rgba(92,40,140,.9)";
+    if (it.k === "cocci"){ ell(g, it.x, it.y, .00055, .00055, 0, col); if (it.chain) ell(g, it.x + Math.cos(it.a) * .0012, it.y + Math.sin(it.a) * .0012, .00055, .00055, 0, col); }
+    else if (it.k === "bacilli"){ g.save(); g.translate(it.x, it.y); g.rotate(it.a); g.fillStyle = col; g.beginPath(); g.roundRect ? g.roundRect(-.0013, -.00035, .0026, .0007, .00035) : g.rect(-.0013, -.00035, .0026, .0007); g.fill(); g.restore(); }
+    else { g.save(); g.translate(it.x, it.y); g.rotate(it.a); g.strokeStyle = col; g.lineWidth = .0004; g.beginPath();
+      for (let t = -1; t <= 1.001; t += .1){ const x = t * .003, y = Math.sin(t * 9) * .0006; t === -1 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); g.restore(); }
+  } })); }
+
+// =================== WHITEFISH BLASTULA (pattern: animal mitosis) ===================
+{ const r = rng(205), S = .36, items = [], STEP = .052;
+  for (let gy = 0; gy < S - 1e-6; gy += STEP) for (let gx = 0; gx < S - 1e-6; gx += STEP){
+    const h = r(), st = h < .5 ? "inter" : h < .62 ? "pro" : h < .74 ? "meta" : h < .87 ? "ana" : "telo";
+    items.push({ k:"cell", st, x:gx + STEP / 2 + (r() - .5) * .01, y:gy + STEP / 2 + (r() - .5) * .01, R:.03, rr:.022 + r() * .003, a:r() * 3.14 }); }
+  const dark = "rgba(70,20,90,.92)";
+  function stage(g, it, v){
+    const s = it.rr, lw = px(v, 1);
+    g.save(); g.translate(it.x, it.y); g.rotate(it.a);
+    const spindle = () => { g.strokeStyle = "rgba(120,80,140,.55)"; g.lineWidth = Math.max(lw * .8, s * .012);
+      for (let i = -3; i <= 3; i++){ g.beginPath(); g.moveTo(-s * .75, 0); g.quadraticCurveTo(0, i * s * .12, s * .75, 0); g.stroke(); }
+      ell(g, -s * .78, 0, s * .05, s * .05, 0, dark); ell(g, s * .78, 0, s * .05, s * .05, 0, dark); };
+    if (it.st === "telo"){ g.restore(); return; }
+    if (it.st === "inter"){ stamp(g, sp().purple, 0, 0, s * .34); ell(g, s * .06, -s * .04, s * .07, s * .07, 0, "rgba(40,10,60,.9)"); }
+    else if (it.st === "pro"){ ell(g, 0, 0, s * .38, s * .38, 0, null, "rgba(120,70,140,.5)", s * .02); g.strokeStyle = dark; g.lineWidth = s * .05; g.lineCap = "round";
+      for (let i = 0; i < 7; i++){ const a = hash(i, it.x * 1e4 | 0) * 6.3; g.beginPath(); g.moveTo(Math.cos(a) * s * .1, Math.sin(a) * s * .1); g.quadraticCurveTo(Math.cos(a + 1) * s * .28, Math.sin(a + 1) * s * .28, Math.cos(a + 2) * s * .18, Math.sin(a + 2) * s * .18); g.stroke(); } }
+    else if (it.st === "meta"){ if (v.power === 40) spindle(); g.strokeStyle = dark; g.lineWidth = s * .07; g.lineCap = "round";
+      for (let i = 0; i < 8; i++){ const y = -s * .38 + i * s * .11; g.beginPath(); g.moveTo(-s * .06, y); g.lineTo(s * .06, y + s * .02); g.stroke(); } }
+    else if (it.st === "ana"){ if (v.power === 40) spindle(); g.strokeStyle = dark; g.lineWidth = s * .06; g.lineCap = "round";
+      [-1, 1].forEach(sd => { for (let i = 0; i < 7; i++){ const y = -s * .33 + i * s * .11, b = Math.abs(i - 3) * s * .035;
+        g.beginPath(); g.moveTo(sd * (s * .42 - b), y); g.lineTo(sd * (s * .22 - b), y + s * .015); g.stroke(); } }); }
+    g.restore();
+  }
+  Spec.add("whitefish", patternSpec({ S, ext:1, bg:"#f1e8ef", items,
+    partOf:it => it.k,
+    paint(g, it, v){
+      const s = it.rr;
+      g.save(); g.translate(it.x, it.y); g.rotate(it.a);
+      if (it.st === "telo"){   // pinched in the middle: cleavage furrow
+        g.beginPath(); g.ellipse(-s * .48, 0, s * .55, s * .75, 0, 0, 7); g.ellipse(s * .48, 0, s * .55, s * .75, 0, 0, 7);
+        g.fillStyle = "rgba(226,196,222,.8)"; g.fill(); g.strokeStyle = "rgba(140,90,140,.7)"; g.lineWidth = px(v, 1); g.stroke();
+        if (v.power >= 10){ stamp(g, sp().purple, -s * .5, 0, s * .22); stamp(g, sp().purple, s * .5, 0, s * .22); }
+      } else ell(g, 0, 0, s, s * .95, 0, "rgba(226,196,222,.8)", "rgba(140,90,140,.7)", px(v, 1));
+      g.restore();
+      if (v.power >= 10) stage(g, it, v);
+    } }));
+  // the mitosis-stage dots and "spindle fibers" look for a cell in that stage
+  const W = Spec.anchor;
+  const base = Spec.add;
+  const spec = { items, S };
+  Spec._whitefish = spec;
+}
+
+// =================== POND WATER (items, animated) ===================
+{ const r = rng(206), items = [];
+  for (let i = 0; i < 5; i++){ const x = (r() - .5) * 1.6, y = (r() - .5) * 1.6, a = r() * 3.14;
+    items.push({ k:"spiro", x, y, a, len:.7 + r() * .5, R:.7 }); }
+  items[0].x = -.05; items[0].y = .12; items[0].a = .25;
+  for (let i = 0; i < 10; i++) items.push({ k:"eugl", x:(r() - .5) * 1.4, y:(r() - .5) * 1.4, R:.1, p:r() * 6, w:.3 + r() * .3, sp:.04 + r() * .03 });
+  items.push({ k:"eugl", x:.03, y:-.03, R:.1, p:1, w:.25, sp:.015 });
+  for (let i = 0; i < 3; i++) items.push({ k:"amoeba", x:(r() - .5) * 1.2, y:(r() - .5) * 1.2, R:.15, p:r() * 6 });
+  items.push({ k:"amoeba", x:-.07, y:-.06, R:.15, p:2 });
+  for (let i = 0; i < 16; i++) items.push({ k:"diatom", x:(r() - .5) * 1.6, y:(r() - .5) * 1.6, R:.05, a:r() * 3.14 });
+  items.push({ k:"diatom", x:.08, y:.06, R:.05, a:.6 });
+  const euPos = (it, t) => ({ x:it.x + Math.sin(t * it.sp * 4 + it.p) * it.w * .25, y:it.y + Math.cos(t * it.sp * 3 + it.p) * it.w * .15 });
+  Spec.add("pond", itemSpec({ ext:1, bg:"#eef1e6", items, animated:p => p >= 10,
+    pos:(it, t) => it.k === "eugl" ? euPos(it, t) : it.k === "spiro" ? { x:it.x, y:it.y } : it,
+    paint(g, it, v){
+      const lw = px(v, 1);
+      if (it.k === "spiro"){
+        g.save(); g.translate(it.x, it.y); g.rotate(it.a);
+        const W = .02, n = Math.round(it.len / .09);
+        g.fillStyle = "rgba(200,228,180,.55)"; g.fillRect(-it.len / 2, -W, it.len, W * 2);
+        g.strokeStyle = "rgba(60,110,40,.8)"; g.lineWidth = Math.max(lw, .0012); g.strokeRect(-it.len / 2, -W, it.len, W * 2);
+        for (let i = 1; i < n; i++){ const x = -it.len / 2 + i * it.len / n; g.beginPath(); g.moveTo(x, -W); g.lineTo(x, W); g.stroke(); }
+        if (v.power >= 10){ g.strokeStyle = "rgba(40,130,30,.9)"; g.lineWidth = Math.max(lw * 1.5, .004); g.beginPath();   // spiral chloroplast
+          for (let x = -it.len / 2; x <= it.len / 2; x += .002){ const y = Math.sin(x / .022 * Math.PI) * W * .8; x === -it.len / 2 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); }
+        g.restore();
+      } else if (it.k === "eugl"){
+        const p = euPos(it, v.time), a = Math.sin(v.time * it.sp * 4 + it.p) * .5 + it.p;
+        g.save(); g.translate(p.x, p.y); g.rotate(a);
+        ell(g, 0, 0, .025, .007, 0, "rgba(120,180,80,.85)", "rgba(50,100,30,.8)", lw);
+        if (v.power >= 40){ for (let i = 0; i < 8; i++) stamp(g, sp().green, -.015 + i * .004, (i % 2 ? .0025 : -.0025), .0016);
+          ell(g, .018, -.002, .0018, .0014, 0, "rgba(220,40,40,.95)");                       // eyespot
+          g.strokeStyle = "rgba(70,90,60,.7)"; g.lineWidth = lw; g.beginPath(); g.moveTo(.025, 0);
+          for (let x = 0; x <= .03; x += .002) g.lineTo(.025 + x, Math.sin(x * 300 + v.time * 12) * .002); g.stroke(); }   // flagellum
+        g.restore();
+      } else if (it.k === "amoeba"){
+        g.save(); g.translate(it.x, it.y); g.beginPath();
+        for (let i = 0; i <= 40; i++){ const t = i / 40 * Math.PI * 2, rr = .045 + .018 * Math.sin(t * 3 + it.p + v.time * .3) + .012 * Math.sin(t * 5 - v.time * .2);
+          i ? g.lineTo(Math.cos(t) * rr, Math.sin(t) * rr) : g.moveTo(Math.cos(t) * rr, Math.sin(t) * rr); }
+        g.closePath(); g.fillStyle = "rgba(205,200,185,.7)"; g.fill(); g.strokeStyle = "rgba(120,110,90,.8)"; g.lineWidth = lw; g.stroke();
+        if (v.power >= 40){ stamp(g, sp().gold, .005, -.004, .009); for (let i = 0; i < 18; i++) ell(g, (hash(i, 3) - .5) * .06, (hash(3, i) - .5) * .06, .0015, .0015, 0, "rgba(140,120,90,.5)"); }
+        g.restore();
+      } else {
+        g.save(); g.translate(it.x, it.y); g.rotate(it.a);
+        ell(g, 0, 0, .03, .008, 0, "rgba(220,190,110,.75)", "rgba(140,110,40,.9)", lw);
+        if (v.power >= 40){ g.strokeStyle = "rgba(140,110,40,.5)"; g.lineWidth = lw; for (let x = -.026; x <= .026; x += .003){ g.beginPath(); g.moveTo(x, -.006); g.lineTo(x, .006); g.stroke(); } }
+        g.restore();
+      }
+    } })); }
+
+// =================== POTATO STARCH (items) ===================
+{ const r = rng(207), items = [];
+  for (let i = 0; i < 520; i++){ const a = r() * 6.3, d = Math.sqrt(r()) * 1.1; items.push({ k:"grain", x:Math.cos(a) * d, y:Math.sin(a) * d, s:.008 + r() * r() * .03, a:r() * 3.14, R:.04 }); }
+  items.push({ k:"grain", x:.01, y:0, s:.032, a:.4, R:.04 });
+  for (let i = 0; i < 30; i++){ const a = r() * 6.3, d = Math.sqrt(r()) * 1; items.push({ k:"wall", x:Math.cos(a) * d, y:Math.sin(a) * d, a:r() * 3.14, R:.12, w:.08 + r() * .06 }); }
+  items.push({ k:"wall", x:-.05, y:.05, a:.2, R:.12, w:.1 });
+  Spec.add("potato", itemSpec({ ext:1, bg:"#efe7d4", items,
+    anchorOf(part, v){ if (part !== "rings") return null;   // rings: on the biggest grain near the middle
+      let b = null; for (const it of items) if (it.k === "grain" && Math.hypot(it.x - v.px, it.y - v.py) < fovOf(v.power) * .35 && (!b || it.s > b.s)) b = it;
+      return b ? { x:b.x + b.s * .35, y:b.y } : null; },
+    paint(g, it, v){
+      if (it.k === "wall"){ g.save(); g.translate(it.x, it.y); g.rotate(it.a); g.strokeStyle = "rgba(170,150,110,.55)"; g.lineWidth = px(v, 1.4);
+        g.beginPath(); g.moveTo(-it.w / 2, 0); g.lineTo(0, it.w * .25); g.lineTo(it.w / 2, .01); g.stroke(); g.restore(); return; }
+      stamp(g, sp().starch, it.x, it.y, it.s, it.s * .78);
+      if (v.power >= 40 && it.s * v.ppm > 30){ g.strokeStyle = "rgba(150,160,200,.35)"; g.lineWidth = px(v, 1);   // growth rings around the hilum
+        for (let k = 1; k <= 4; k++) ell(g, it.x - it.s * .25, it.y, it.s * .2 * k, it.s * .16 * k, it.a * .2, null, "rgba(150,160,200,.35)", px(v, 1)); }
+    } })); }
+
+// =================== RED ONION (items: brick cells with purple vacuoles) ===================
+{ const r = rng(208), items = [], ROW = .05;
+  for (let y = -1.2; y < 1.2; y += ROW){ let x = -1.6 - r() * .2; while (x < 1.6){ const w = .2 + r() * .13; items.push({ k:"wall", x:x + w / 2, y:y + ROW / 2, w, h:ROW, R:.2, n:[.2 + r() * .6, .3 + r() * .4], c:.75 + r() * .25 }); x += w; } }
+  Spec.add("redonion", itemSpec({ ext:1.1, bg:"#f3ecef", items,
+    pos:(it, t, part) => part === "nuc" ? { x:it.x - it.w / 2 + it.w * it.n[0], y:it.y - it.h / 2 + it.h * it.n[1] } : part === "vac" ? { x:it.x + (it.n[0] > .5 ? -it.w * .25 : it.w * .25), y:it.y } : { x:it.x, y:it.y - it.h / 2 + .0008 },
+    paint(g, it, v){
+      const x0 = it.x - it.w / 2, y0 = it.y - it.h / 2, lw = Math.max(px(v, 1), v.power === 40 ? .002 : 0);
+      g.fillStyle = `rgba(${Math.round(150 * it.c)},${Math.round(40 * it.c)},${Math.round(110 * it.c)},.55)`; g.fillRect(x0 + lw, y0 + lw, it.w - lw * 2, it.h - lw * 2);
+      g.strokeStyle = "rgba(110,60,90,.75)"; g.lineWidth = lw; g.strokeRect(x0, y0, it.w, it.h);
+      if (v.power >= 40) ell(g, x0 + it.w * it.n[0], y0 + it.h * it.n[1], .0105, .008, 0, "rgba(236,220,232,.75)", "rgba(120,80,110,.6)", px(v, 1));
+    } }));
+  for (const it of items){ it.k2 = ["vac", "nuc"]; } }
+
+// =================== HUMAN HAIR (one strand) ===================
+{ const items = [{ k:"cortex", k2:["cuticle","medulla"], x:0, y:0, R:9 }];
+  const yAt = x => Math.sin(x * .6) * .05;
+  Spec.add("hair", itemSpec({ ext:1, bg:"#f1efe9", items,
+    anchorOf(part, v){ const x = v.px - .02, y = yAt(x); return part === "cuticle" ? { x, y:y - .033 } : part === "cortex" ? { x:x + .04, y:y + .017 } : { x:x - .04, y }; },
+    paint(g, it, v){
+      const W = .035, x0 = v.x0 - .1, x1 = v.x1 + .1, step = Math.max(.002, px(v, 3));
+      const edge = s => { g.beginPath(); for (let x = x0; x <= x1; x += step) g.lineTo(x, yAt(x) + s * W); };
+      g.beginPath(); for (let x = x0; x <= x1; x += step) g.lineTo(x, yAt(x) - W); for (let x = x1; x >= x0; x -= step) g.lineTo(x, yAt(x) + W); g.closePath();
+      const gr = g.createLinearGradient(0, -W, 0, W); gr.addColorStop(0, "rgba(120,80,45,.85)"); gr.addColorStop(.5, "rgba(95,60,32,.9)"); gr.addColorStop(1, "rgba(120,80,45,.85)");
+      g.fillStyle = gr; g.fill();
+      if (v.power >= 10){ g.strokeStyle = "rgba(60,35,15,.35)"; g.lineWidth = px(v, 1);           // cortex streaks
+        for (let k = -5; k <= 5; k++){ if (!k) continue; edge(k / 6.5); g.stroke(); }
+        g.strokeStyle = "rgba(40,22,8,.85)"; g.lineWidth = .009; g.setLineDash([.12, .05]); edge(0); g.stroke(); g.setLineDash([]); }   // medulla (broken)
+      g.strokeStyle = "rgba(200,180,150,.9)"; g.lineWidth = px(v, 1.5); edge(-1); g.stroke(); edge(1); g.stroke();
+      if (v.power >= 40){ g.strokeStyle = "rgba(230,215,190,.55)"; g.lineWidth = px(v, 1);      // cuticle scales
+        for (let x = Math.floor(x0 / .008) * .008; x <= x1; x += .008){ g.beginPath(); g.moveTo(x, yAt(x) - W); g.quadraticCurveTo(x + .006, yAt(x), x, yAt(x) + W); g.stroke(); } }
+    } })); }
+
+// =================== LEAF CROSS-SECTION ===================
+{ const r = rng(209), items = [], X = 2.4;
+  // layers (y down): cuticle -0.125, upper epidermis -0.12..-0.1, palisade -0.1..-0.04, spongy -0.04..0.065, lower epidermis 0.065..0.08
+  for (let x = -X; x < X; x += .02 + r() * .006) items.push({ k:"upper", x, y:-.11, R:.03 });
+  for (let x = -X; x < X; x += .014 + r() * .003) items.push({ k:"palisade", x, y:-.07, R:.05, h:.055 + r() * .006 });
+  for (let i = 0; i < 1100; i++){ const x = (r() - .5) * 2 * X, y = -.03 + r() * .085; items.push({ k:"spongy", x, y, R:.03, s:.011 + r() * .005 }); }
+  for (let x = -X; x < X; x += .018 + r() * .006) items.push({ k:"lower", x, y:.072, R:.03 });
+  for (let x = -X + .1; x < X; x += .16 + r() * .08) items.push({ k:"stoma", x, y:.072, R:.03 });
+  [-.9, 0, .9].forEach(x => items.push({ k:"vein", x, y:.01, R:.06 }));
+  const veinNear = it => [-.9, 0, .9].some(x => Math.abs(it.x - x) < .055);
+  Spec.add("leaf", itemSpec({ ext:1, bg:"#f2f0ea", items,
+    under(g, v){ g.fillStyle = "rgba(250,235,150,.5)"; g.fillRect(v.x0, -.128, v.x1 - v.x0, .006); },      // waxy cuticle
+    pos:(it, t, part) => part === "palisade" ? { x:it.x, y:-.06 } : it,
+    paint(g, it, v){
+      const lw = px(v, 1);
+      if (it.k === "upper" || it.k === "lower"){
+        if (it.k === "lower" && items.some(s => s.k === "stoma" && Math.abs(s.x - it.x) < .02)) return;
+        g.fillStyle = "rgba(240,232,225,.9)"; g.fillRect(it.x - .011, it.y - .009, .021, .017); g.strokeStyle = "rgba(170,60,90,.8)"; g.lineWidth = lw; g.strokeRect(it.x - .011, it.y - .009, .021, .017); }
+      else if (it.k === "palisade"){
+        if (veinNear(it)) return;
+        g.fillStyle = "rgba(200,225,180,.85)"; g.beginPath(); g.roundRect ? g.roundRect(it.x - .006, -.098, .012, it.h, .004) : g.rect(it.x - .006, -.098, .012, it.h); g.fill();
+        g.strokeStyle = "rgba(170,60,90,.75)"; g.lineWidth = lw; g.stroke();
+        if (v.power >= 10) for (let k = 0; k < 7; k++) stamp(g, sp().green, it.x + (k % 2 ? .0028 : -.0028), -.092 + k * it.h / 7.5, .0022); }
+      else if (it.k === "spongy"){
+        if (veinNear(it)) return;
+        ell(g, it.x, it.y, it.s * .55, it.s * .45, 0, "rgba(205,228,185,.8)", "rgba(170,60,90,.6)", lw);
+        if (v.power >= 40) for (let k = 0; k < 3; k++) stamp(g, sp().green, it.x + (k - 1) * .0028, it.y + (k % 2) * .002, .0018); }
+      else if (it.k === "stoma"){
+        g.fillStyle = "rgba(245,245,240,1)"; g.fillRect(it.x - .016, it.y - .012, .032, .022);
+        ell(g, it.x - .0055, it.y, .005, .0065, 0, "rgba(140,200,110,.9)", "rgba(170,60,90,.8)", lw);
+        ell(g, it.x + .0055, it.y, .005, .0065, 0, "rgba(140,200,110,.9)", "rgba(170,60,90,.8)", lw); }   // two guard cells, gap = stoma
+      else {
+        ell(g, it.x, it.y, .05, .045, 0, "rgba(235,225,215,.9)", "rgba(170,60,90,.7)", lw * 1.5);
+        for (let k = 0; k < 9; k++) ell(g, it.x - .02 + (k % 3) * .02, it.y - .022 + Math.floor(k / 3) * .01, .006, .006, 0, "rgba(250,245,240,1)", "rgba(190,40,70,.9)", lw * 1.5);   // xylem (red walls)
+        for (let k = 0; k < 10; k++) ell(g, it.x - .025 + (k % 5) * .012, it.y + .017 + Math.floor(k / 5) * .009, .004, .004, 0, "rgba(180,215,170,.9)", "rgba(90,130,80,.8)", lw);   // phloem
+      }
+    } })); }
+
+// =================== MUSCLE: three sections (skeletal / smooth / cardiac) ===================
+{ const r = rng(210), items = [];
+  for (let k = 0; k < 6; k++) items.push({ k:"skeletal", x:0, y:-.55 + k * .05, R:9, nuc:Array.from({ length:30 }, () => [(r() - .5) * 3.6, r() < .5 ? -1 : 1]) });
+  for (let i = 0; i < 420; i++) items.push({ k:"smooth", x:(r() - .5) * 3.4, y:-.12 + r() * .24, R:.1, a:(r() - .5) * .15, l:.1 + r() * .04 });
+  items.push({ k:"smooth", x:0, y:0, R:.1, a:.05, l:.12 });
+  for (let k = 0; k < 5; k++) items.push({ k:"cardiac", x:0, y:.32 + k * .055, R:9, br:Array.from({ length:14 }, () => (r() - .5) * 3.4), disc:Array.from({ length:40 }, () => (r() - .5) * 3.6) });
+  const pink = "rgba(220,130,150,.8)", nuc = "rgba(80,40,120,.9)", st = "rgba(150,60,90,.45)";
+  Spec.add("muscle", itemSpec({ ext:1, bg:"#f4ecee", items,
+    pos:(it, t) => it.k === "smooth" ? it : { x:t * 0 + 0, y:it.y },
+    anchorOf(part, v){ const y = { skeletal:-.45, smooth:0, cardiac:.43 }[part]; return y === undefined ? null : Math.abs(y - v.py) < fovOf(v.power) * .42 ? { x:v.px - .05, y } : null; },
+    paint(g, it, v){
+      const lw = px(v, 1);
+      if (it.k === "skeletal"){
+        g.fillStyle = pink; g.fillRect(v.x0, it.y - .022, v.x1 - v.x0, .044);
+        g.strokeStyle = "rgba(160,80,100,.7)"; g.lineWidth = lw; g.strokeRect(v.x0, it.y - .022, v.x1 - v.x0, .044);
+        if (v.power >= 10){ g.strokeStyle = st; g.lineWidth = Math.max(lw, .0008);          // stripes (striations)
+          const s = v.power === 40 ? .0025 : .006; for (let x = Math.floor(v.x0 / s) * s; x <= v.x1; x += s){ g.beginPath(); g.moveTo(x, it.y - .021); g.lineTo(x, it.y + .021); g.stroke(); } }
+        for (const [x, sd] of it.nuc) if (v.near(x, it.y, .02)) ell(g, x, it.y + sd * .018, .007, .0022, 0, nuc);
+      } else if (it.k === "smooth"){
+        g.save(); g.translate(it.x, it.y); g.rotate(it.a); g.beginPath(); g.moveTo(-it.l / 2, 0); g.quadraticCurveTo(0, -.007, it.l / 2, 0); g.quadraticCurveTo(0, .007, -it.l / 2, 0);
+        g.fillStyle = "rgba(225,150,165,.75)"; g.fill(); g.strokeStyle = "rgba(160,80,100,.6)"; g.lineWidth = lw; g.stroke();
+        ell(g, 0, 0, .013, .0022, 0, nuc); g.restore();
+      } else {
+        g.fillStyle = pink; g.fillRect(v.x0, it.y - .02, v.x1 - v.x0, .04);
+        g.strokeStyle = "rgba(160,80,100,.7)"; g.lineWidth = lw; g.strokeRect(v.x0, it.y - .02, v.x1 - v.x0, .04);
+        for (const x of it.br) if (v.near(x, it.y, .05)){ g.fillStyle = pink; g.beginPath(); g.moveTo(x - .015, it.y + .02); g.lineTo(x + .03, it.y + .035); g.lineTo(x + .045, it.y + .035); g.lineTo(x, it.y + .02); g.fill(); }   // branches
+        if (v.power >= 10){ g.strokeStyle = st; g.lineWidth = Math.max(lw, .0008); const s = v.power === 40 ? .0025 : .006;
+          for (let x = Math.floor(v.x0 / s) * s; x <= v.x1; x += s){ g.beginPath(); g.moveTo(x, it.y - .019); g.lineTo(x, it.y + .019); g.stroke(); } }
+        g.strokeStyle = "rgba(90,30,70,.9)"; g.lineWidth = Math.max(lw * 2, .002);
+        for (const x of it.disc) if (v.near(x, it.y, .02)){ g.beginPath(); g.moveTo(x, it.y - .02); g.lineTo(x + .003, it.y); g.lineTo(x, it.y + .02); g.stroke();   // intercalated disc
+          ell(g, x + .045, it.y, .006, .0028, 0, nuc); }   // one central nucleus per cell
+      }
+    } })); }
+
+// =================== NEURON (spinal cord smear) ===================
+{ const r = rng(211), items = [];
+  const mk = (x, y) => { const dend = Array.from({ length:5 }, (_, i) => { const a = i / 5 * 6.3 + r() * .6; return { a, l:.08 + r() * .1, b:r() }; });
+    return { k:"body", k2:["nuc","dendrite","axon"], x, y, R:.8, dend, ax:r() * 6.3 }; };
+  items.push(mk(0, 0)); for (let i = 0; i < 6; i++) items.push(mk((r() - .5) * 1.7, (r() - .5) * 1.7));
+  const glia = Array.from({ length:500 }, () => [(r() - .5) * 2.2, (r() - .5) * 2.2]);
+  const fib = Array.from({ length:120 }, () => [(r() - .5) * 2.2, (r() - .5) * 2.2, r() * 6.3, .1 + r() * .3]);
+  const col = "rgba(80,50,140,.85)";
+  Spec.add("neuron", itemSpec({ ext:1, bg:"#ecebf3", items,
+    under(g, v){ g.strokeStyle = "rgba(120,100,170,.25)"; g.lineWidth = px(v, 1);
+      for (const [x, y, a, l] of fib) if (v.near(x, y, l)){ g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l * .5 + .02, y + Math.sin(a) * l * .5, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+      for (const [x, y] of glia) if (v.near(x, y, .01)) ell(g, x, y, .004, .0035, 0, "rgba(90,60,150,.5)"); },
+    pos:(it, t, part) => part === "nuc" ? it : part === "dendrite" ? { x:it.x + Math.cos(it.dend[0].a) * .06, y:it.y + Math.sin(it.dend[0].a) * .06 } : part === "axon" ? { x:it.x + Math.cos(it.ax) * .16, y:it.y + Math.sin(it.ax) * .16 } : { x:it.x + .02, y:it.y + .018 },
+    paint(g, it, v){
+      g.save(); g.translate(it.x, it.y); g.strokeStyle = col; g.lineCap = "round";
+      for (const d of it.dend){ g.lineWidth = .012; g.beginPath(); g.moveTo(0, 0); const ex = Math.cos(d.a) * d.l, ey = Math.sin(d.a) * d.l; g.quadraticCurveTo(ex * .5 + .01, ey * .5, ex, ey); g.stroke();
+        g.lineWidth = .005; g.beginPath(); g.moveTo(ex * .7, ey * .7); g.lineTo(ex * .7 + Math.cos(d.a + .8) * .05, ey * .7 + Math.sin(d.a + .8) * .05); g.stroke(); }   // branching dendrites
+      g.lineWidth = .007; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(Math.cos(it.ax) * .3 + .05, Math.sin(it.ax) * .3, Math.cos(it.ax) * .6, Math.sin(it.ax) * .6 + .05); g.stroke();   // axon
+      g.beginPath(); for (let i = 0; i <= 7; i++){ const a = i / 7 * 6.3, rr = .035 + (i % 2) * .008; i ? g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : g.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+      g.closePath(); g.fillStyle = "rgba(120,90,180,.85)"; g.fill();
+      if (v.power >= 10){ ell(g, 0, 0, .013, .012, 0, "rgba(220,215,240,.9)"); ell(g, .002, -.002, .004, .004, 0, "rgba(50,20,100,.95)"); }   // nucleus + nucleolus
+      g.restore();
+    } })); }
+
+// =================== OCEAN PLANKTON ===================
+{ const r = rng(212), items = [];
+  for (let i = 0; i < 40; i++) items.push({ k:"diatom", x:(r() - .5) * 2, y:(r() - .5) * 2, R:.06, c:r() < .5, a:r() * 3.14, s:.02 + r() * .025 });
+  items.push({ k:"diatom", x:-.04, y:.03, R:.06, c:true, a:0, s:.035 });
+  for (let i = 0; i < 25; i++) items.push({ k:"dino", x:(r() - .5) * 2, y:(r() - .5) * 2, R:.04, a:r() * 6.3 });
+  items.push({ k:"dino", x:.06, y:-.04, R:.04, a:1 });
+  items.push({ k:"copepod", x:.55, y:.15, R:.7, a:.3 });
+  items.push({ k:"copepod", x:-.9, y:-.6, R:.7, a:2.4 });
+  Spec.add("plankton", itemSpec({ ext:1.1, bg:"#e9f0f2", items,
+    pos:(it, t, part) => it.k === "copepod" ? { x:it.x, y:it.y } : it,
+    paint(g, it, v){
+      const lw = px(v, 1);
+      g.save(); g.translate(it.x, it.y); g.rotate(it.a);
+      if (it.k === "diatom"){
+        if (it.c){ ell(g, 0, 0, it.s, it.s, 0, "rgba(215,190,120,.6)", "rgba(130,100,40,.9)", lw * 1.5);
+          if (v.power >= 10){ g.strokeStyle = "rgba(130,100,40,.45)"; g.lineWidth = lw; for (let k = 0; k < 24; k++){ const a = k / 24 * 6.3; g.beginPath(); g.moveTo(Math.cos(a) * it.s * .2, Math.sin(a) * it.s * .2); g.lineTo(Math.cos(a) * it.s, Math.sin(a) * it.s); g.stroke(); }
+            ell(g, 0, 0, it.s * .2, it.s * .2, 0, null, "rgba(130,100,40,.6)", lw); } }
+        else { ell(g, 0, 0, it.s * 1.6, it.s * .35, 0, "rgba(215,190,120,.6)", "rgba(130,100,40,.9)", lw * 1.5);
+          if (v.power >= 10){ g.strokeStyle = "rgba(130,100,40,.45)"; g.lineWidth = lw; for (let x = -it.s * 1.4; x <= it.s * 1.4; x += it.s * .12){ g.beginPath(); g.moveTo(x, -it.s * .3); g.lineTo(x, it.s * .3); g.stroke(); } } }
+      } else if (it.k === "dino"){
+        g.beginPath(); g.moveTo(0, -.03); g.lineTo(.018, -.004); g.lineTo(.016, .02); g.lineTo(.004, .03); g.lineTo(-.014, .022); g.lineTo(-.018, -.004); g.closePath();
+        g.fillStyle = "rgba(190,150,90,.7)"; g.fill(); g.strokeStyle = "rgba(110,80,40,.9)"; g.lineWidth = lw * 1.4; g.stroke();
+        g.beginPath(); g.moveTo(-.018, .002); g.quadraticCurveTo(0, .008, .018, .002); g.stroke();     // groove (girdle)
+        if (v.power >= 40){ g.strokeStyle = "rgba(110,80,40,.5)"; g.lineWidth = lw; g.beginPath(); g.moveTo(-.006, -.02); g.lineTo(.008, -.01); g.moveTo(-.01, .014); g.lineTo(.008, .016); g.stroke();
+          g.beginPath(); g.moveTo(.004, .03); g.quadraticCurveTo(.012, .05 + Math.sin(v.time * 6) * .005, .002, .07); g.stroke(); }   // flagellum
+      } else {
+        const body = "rgba(200,170,140,.75)", edge = "rgba(110,80,60,.9)";
+        g.beginPath(); g.ellipse(0, 0, .25, .1, 0, 0, 7); g.fillStyle = body; g.fill(); g.strokeStyle = edge; g.lineWidth = lw * 1.5; g.stroke();   // body
+        for (let k = 1; k < 5; k++){ g.beginPath(); g.moveTo(-.25 + k * .1, -.095); g.lineTo(-.25 + k * .1, .095); g.stroke(); }                      // segments
+        g.beginPath(); g.moveTo(.24, 0); g.lineTo(.5, 0); g.stroke();                                                                               // tail
+        g.beginPath(); g.moveTo(.5, 0); g.lineTo(.6, -.04); g.moveTo(.5, 0); g.lineTo(.6, .04); g.stroke();                                           // tail fork
+        g.lineWidth = lw * 1.2; g.beginPath(); g.moveTo(-.22, -.06); g.quadraticCurveTo(-.1, -.4, .25, -.55); g.moveTo(-.22, .06); g.quadraticCurveTo(-.1, .4, .25, .55); g.stroke();   // long antennae
+        ell(g, -.2, 0, .025, .025, 0, "rgba(200,40,40,.9)");                                                                                         // eye
+        if (v.power >= 10){ g.strokeStyle = "rgba(110,80,60,.6)"; for (let k = 0; k < 5; k++){ g.beginPath(); g.moveTo(-.12 + k * .06, .09); g.lineTo(-.15 + k * .06, .16); g.stroke(); } }   // legs
+      }
+      g.restore();
+    } })); }
+
+// mitosis-stage dots for the whitefish (look for a nearby cell in that stage)
+const wf = Spec._whitefish;
+const oldAnchor = Spec.anchor;
+Spec.anchor = function(id, part, px, py, power, time){
+  if (id !== "whitefish" || part === "cell") return oldAnchor(id, part, px, py, power, time);
+  const want = part === "spindle" ? ["meta","ana"] : [part];
+  let best = null, bd = 1e9;
+  for (const it of wf.items){ if (!want.includes(it.st)) continue;
+    const x = it.x + wf.S * Math.round((px - it.x) / wf.S), y = it.y + wf.S * Math.round((py - it.y) / wf.S), d = Math.hypot(x - px, y - py);
+    if (d < bd){ bd = d; best = part === "spindle" ? { x:x + Math.cos(it.a) * it.rr * .5, y:y + Math.sin(it.a) * it.rr * .5 } : { x, y }; } }
+  return best;
+};
 })();
 
 /* =====================================================================
@@ -1922,7 +2738,7 @@ const VIEWS = {
   obj4:{ th:-50, ph:86, r:38, ty:16 }, obj10:{ th:-50, ph:86, r:38, ty:16 }, obj40:{ th:-50, ph:86, r:38, ty:16 },
   stage:{ th:-30, ph:58, r:48, ty:11 },      clips:{ th:-15, ph:45, r:42, ty:12 },  opening:{ th:0, ph:40, r:42, ty:12 },
   diaphragm:{ th:70, ph:95, r:42, ty:10 },   coarse:{ th:-90, ph:86, r:44, ty:9 }, fine:{ th:-90, ph:90, r:38, ty:8 },
-  light:{ th:15, ph:96, r:44, ty:6 }, power:{ th:0, ph:62, r:40, ty:4 },        base:{ th:-35, ph:80, r:55, ty:6 },
+  light:{ th:15, ph:96, r:44, ty:6 }, power:{ th:0, ph:62, r:40, ty:4 }, dimmer:{ th:-20, ph:84, r:36, ty:3 },        base:{ th:-35, ph:80, r:55, ty:6 },
 };
 const cam = Object.assign({}, HOME), goal = Object.assign({}, HOME);
 function lookAt(v){ if (!v) return; const d = ((v.th - goal.th) % 360 + 540) % 360 - 180; goal.th += d; goal.ph = v.ph; goal.r = v.r; goal.ty = v.ty; }
@@ -2004,12 +2820,21 @@ $("tg-spin").addEventListener("change", e => { spinOn = e.target.checked; });
 function spinPause(){ spinHold = performance.now() + 2500; }
 
 // Tap on the 3D model itself (Explore only): pick the part under the finger.
+// Is this 3D object really on screen? (the slide is hidden until it is put on the stage)
+function shown(o){ for (; o; o = o.parent) if (!o.visible) return false; return true; }
 function tapModel(e){
   if (!S || app.mode !== "practice" || (app.tab !== "explore" && app.tab !== "how") || app.prep) return;
   const r = canvas.getBoundingClientRect();
   const v = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(v, S.camera);
-  const hit = ray.intersectObjects(S.pickables, false).find(h => h.object.userData.part);
+  const hits = ray.intersectObjects(S.pickables, false).filter(h => h.object.userData.part && shown(h.object));
+  // How to use: be forgiving. If the part the student needs is anywhere under the finger
+  // (even behind something, like the stage opening under the objective), count it.
+  if (app.tab === "how" && app.how.started && !app.how.ready && app.how.i < STEPS.length){
+    const want = STEPS[app.how.i].tap[app.how.sub][0];
+    if (hits.some(h => h.object.userData.part === want || (HOW_ALSO[want] || []).includes(h.object.userData.part))) return howTap(want);
+  }
+  const hit = hits[0];
   if (hit) app.tab === "how" ? howTap(hit.object.userData.part) : exploreTap(hit.object.userData.part);
 }
 
@@ -2031,25 +2856,29 @@ function updatePins(){
   const w = box.clientWidth, h = box.clientHeight;
   S.camera.getWorldPosition(camPos);
   const checkHidden = (frameNo++ % 2) === 0;   // the "is it behind something?" test runs every other frame
+  // Anti-flicker: each anchor remembers its last test result (used on the in-between frames), and a dot only
+  // switches between shown / hidden (or jumps to its other side) after the same answer 3 checks in a row.
   PART_IDS.forEach(id => {
-    const list = S.anchors[id];
-    let best = null;
-    for (const a of list){
+    const list = S.anchors[id], b = pins[id];
+    const cands = list.map(a => {
       a.getWorldPosition(tmpV);
       const world = tmpV.clone(), p = tmpV.clone().project(S.camera);
       const inFrame = p.z < 1 && Math.abs(p.x) < 1.02 && Math.abs(p.y) < 1.02;
-      let visible = inFrame;
-      if (visible && checkHidden){
+      if (inFrame && checkHidden){
         const dir = world.clone().sub(camPos), dist = dir.length(); dir.normalize();
         ray.set(camPos, dir); ray.far = dist + .01;
-        const hit = ray.intersectObjects(S.pickables, false)[0];
-        visible = !hit || hit.object.userData.part === id || hit.distance > dist - .08;
-      } else if (visible) visible = !(pins[id]._hidden && pins[id]._anchor === a);
-      const cand = { a, x:(p.x + 1) / 2 * w, y:(1 - p.y) / 2 * h, visible };
-      if (visible){ best = cand; break; }
-      if (!best) best = cand;
-    }
-    const b = pins[id];
+        const hit = ray.intersectObjects(S.pickables, false).find(h => shown(h.object) && !h.object.userData.noBlock);
+        a._seen = !hit || hit.object.userData.part === id || hit.distance > dist - .35;
+      }
+      return { a, x:(p.x + 1) / 2 * w, y:(1 - p.y) / 2 * h, visible: inFrame && a._seen !== false };
+    });
+    const want = cands.find(c => c.visible) || cands[0];
+    // stick with the current choice until the new one has been the answer 3 checks in a row
+    const cur = cands.find(c => c.a === b._anchor) || want;
+    const key = want.a.uuid + (want.visible ? "1" : "0"), curKey = cur.a.uuid + (b._hidden ? "0" : "1");
+    if (key === curKey) b._streak = 0; else if (checkHidden) b._streak = (b._streak || 0) + 1;
+    const best = (key === curKey || (b._streak || 0) >= 3 || !b._anchor) ? want : Object.assign({}, cur, { visible: !b._hidden });
+    if (best === want) b._streak = 0;
     b._anchor = best.a; b._hidden = !best.visible;
     b.style.transform = `translate(${best.x.toFixed(1)}px, ${best.y.toFixed(1)}px)`;
     b.classList.toggle("behind", !best.visible);
@@ -2102,6 +2931,8 @@ function doAction(a){
   else if (a === "handArm"){ S.showHand("arm", true); lookAt({ th:-128, ph:96, r:58, ty:8 }); }   // How to use step 1: a gloved hand grips the arm (camera turns so both hands show)…
   else if (a === "handBase"){ S.showHand("base", true); S.carry(reduced); }  // …the other goes under the base, then it is carried
   else if (a === "nudgeSlide") {}                  // the hand gently moves the slide (nothing else changes)
+  else if (a === "brightUp") st.bright = Math.min(1, st.bright + .2);
+  else if (a === "brightDown") st.bright = Math.max(0, st.bright - .2);
   else if (a === "focusMid") st.stageH = .62;      // sharp
   else if (a === "focusNear") st.stageH = .55;     // coarse focus gets it close
   else if (a === "stageDown") st.stageH = 0;
@@ -2156,6 +2987,7 @@ function tryItHTML(id){
   if (!S) return "";
   const st = S.state, b = [];
   const objIds = ["nosepiece","obj4","obj10","obj40"];
+  if (id === "dimmer") b.push(`<button class="btn ghost" data-do="brightUp">${esc(t("brightUp"))}</button><button class="btn ghost" data-do="brightDown">${esc(t("brightDown"))}</button>`);
   if (id === "light" || id === "power") b.push(`<button class="btn" data-do="lightToggle">${esc(st.light ? t("lightOff") : t("lightOn"))}</button>`);
   if (objIds.includes(id)) OBJ.forEach((o, k) => b.push(`<button class="btn ${st.obj === k ? "" : "ghost"}" data-do="obj${k}" aria-pressed="${st.obj === k}">${esc(t("turnTo", { x:o.power + "×" }))}</button>`));
   if (id === "coarse" || id === "stage") b.push(`<button class="btn ghost" data-do="coarseUp">${esc(t("coarseUp"))}</button><button class="btn ghost" data-do="coarseDown">${esc(t("coarseDown"))}</button>`);
@@ -2363,10 +3195,13 @@ function renderHow(){
     ${done ? `<ol class="steps">${done}</ol>` : ""}`;
 }
 // A tap on a dot (or the 3D part) while in How to use
+// Parts that also count for a step (the stage opening is hard to reach under the objective: tapping the stage or slide works too)
+const HOW_ALSO = { opening:["stage"] };
 function howTap(id){
   const h = app.how; if (!h.started || h.i >= STEPS.length || h.ready) return;
   const s = STEPS[h.i], [want, act] = s.tap[h.sub];
   clearMarks();
+  if ((HOW_ALSO[want] || []).includes(id)) id = want;
   if (id === want){
     pins[id].classList.add("good");
     if (act) handDo(id, act);
@@ -2465,7 +3300,7 @@ function renderPanel(){
   let html = "";
   if (app.prep && Micro.prep) html = Micro.prep.render();
   else if (testing()) html = renderTest();
-  else if (app.tab === "wet" && Micro.wet) html = Micro.wet.render();
+  else if ((app.tab === "wet" || app.tab === "slides") && Micro.wet) html = Micro.wet.render();
   else if (app.tab === "explore") html = renderExplore();
   else if (app.tab === "find") html = renderFind();
   else if (app.tab === "mag") html = renderMag();
@@ -2519,7 +3354,7 @@ function renderChrome(){
   $("t-hotspots").textContent = t("hotspots"); $("t-lang").textContent = t("lang"); $("t-spin").textContent = t("spin");
   $("btn-theme").textContent = isDark() ? t("light") : t("dark");
   $("seg-mode").children[0].textContent = t("practice"); $("seg-mode").children[1].textContent = t("test");
-  ["explore","find","mag","how","wet"].forEach((k, i) => $("seg-tab").children[i].textContent = t(k));
+  ["explore","find","mag","how","wet","slides"].forEach((k, i) => $("seg-tab").children[i].textContent = t(k));
   Micro.chrome.forEach(f => f());
   const vc = $("viewctl").querySelectorAll("button[data-act]");
   vc.forEach(b => { const k = { left:"left", right:"right", up:"up", down:"down", in:"zin", out:"zout", reset:"reset" }[b.dataset.act]; b.setAttribute("aria-label", t(k)); b.title = t(k); });
@@ -2602,8 +3437,13 @@ function frame(now){
     S.camera.position.set(cam.r * Math.sin(p) * Math.sin(th), cam.ty + cam.r * Math.cos(p), 2 + cam.r * Math.sin(p) * Math.cos(th));
     S.camera.lookAt(0, cam.ty, 2);
     S.animate(dt, reduced);
-    if (!app.overlay){ S.renderer.render(S.scene, S.camera); updatePins(); }   // skip the 3D work while the bench or eyepiece covers it
-    const eyeKey = S.state.obj * 100 + (S.state.light ? 10 : 0) + S.state.disc;
+    // live eyepiece view: keep drawing the microscope, shifted left so the round view fits on the right
+    const live = app.overlay === "eye" && document.getElementById("eyebox").classList.contains("live");
+    if (live){ const w = box.clientWidth, h = box.clientHeight; S.camera.setViewOffset(w, h, w * .3, -h * .16, w, h); }
+    else if (S.camera.view && S.camera.view.enabled) S.camera.clearViewOffset();
+    if (!app.overlay || live) S.renderer.render(S.scene, S.camera);
+    if (!app.overlay) updatePins();   // dots only on the plain 3D view
+    const eyeKey = S.state.obj * 100 + (S.state.light ? 10 : 0) + S.state.disc + S.state.bright * 1000;
     if (eyeKey !== lastEye){ lastEye = eyeKey; drawEye(); }
   }
   Micro.frames.forEach(f => f(now, dt));
@@ -2644,16 +3484,59 @@ M.wet = { render, state:W };
 // ---------- overlays on top of the 3D view ----------
 function setOverlay(which){
   app.overlay = which;
+  $("eyebox").classList.toggle("live", which === "eye" && !still);
   $("bench").hidden = which !== "bench";
   $("eyebox").hidden = which !== "eye";
   M.over.style.visibility = (which || app.prep) ? "hidden" : "";   // no microscope dots under the bench/eyepiece or during TEST PREP
   if (which === "eye") sizeEye();
 }
-M.tabs.push(tab => { if (tab === "wet") restore(); else setOverlay(null); });
-function restore(){ setOverlay(W.stage === "prep" || W.stage === "ready" ? "bench" : W.stage === "view" ? "eye" : null); if (W.stage === "prep" || W.stage === "ready") drawBench(); }
+// Two tabs use this section: "wet" (wet mounts) and "slides" (prepared slides)
+const isSlideTab = tab => tab === "wet" || tab === "slides";
+const kindFor = tab => tab === "slides" ? "prepared" : "wet";
+M.tabs.push(tab => {
+  if (!isSlideTab(tab)){ setOverlay(null); return; }
+  if (W.spec && SPECIMENS[W.spec].kind !== kindFor(tab)){ W.stage = "pick"; W.spec = null; if (M.S) M.S.state.slide = false; }
+  restore();
+});
+function restore(){
+  const tray = W.stage === "pick" || !W.spec;
+  setOverlay(tray || W.stage === "prep" || W.stage === "ready" ? "bench" : W.stage === "view" ? "eye" : null);
+  if (tray) drawTray(); else if (W.stage === "prep" || W.stage === "ready") drawBench();
+}
 
 // ---------- 1. pick ----------
+// ---------- PREPARED SLIDES: every slide laid out in an open slide box ----------
+function slideCard(id){
+  const s = SPECIMENS[id], col = "#" + s.color.toString(16).padStart(6, "0");
+  const words = sName(id).split(" "), half = Math.ceil(words.length / 2);
+  const lab = [words.slice(0, half).join(" "), words.slice(half).join(" ")].map((ln, k) => `<text x="34" y="${42 + k * 13}" font-size="9.5" text-anchor="middle" font-family="Arial" font-weight="bold" fill="#333">${esc(ln)}</text>`).join("");
+  return `<button class="slidecard" data-wspec="${id}" type="button" aria-pressed="${W.spec === id}"><svg viewBox="0 0 240 80" aria-hidden="true">
+    <rect x="2" y="2" width="236" height="76" rx="3" fill="#e3f3f8" stroke="#7fb3c2" stroke-width="2"/><rect x="2" y="2" width="64" height="76" fill="#fbf7ee" stroke="#7fb3c2" stroke-width="2"/>${lab}
+    <rect x="110" y="12" width="90" height="56" fill="rgba(255,255,255,.35)" stroke="#8bb" stroke-width="1.5"/>
+    ${id === "onion" ? '<path d="M128 40h44" stroke="#8a3d7a" stroke-width="9" stroke-linecap="round"/>' : `<ellipse cx="155" cy="40" rx="30" ry="17" fill="${col}" opacity=".6"/>`}</svg><span>${esc(sName(id))}</span></button>`;
+}
+// Both tabs lay out their choices on the bench: prepared slides in a slide box, wet mounts as samples to make.
+function wetCard(id){
+  const s = SPECIMENS[id], col = "#" + s.color.toString(16).padStart(6, "0");
+  return `<button class="slidecard wetcard" data-wspec="${id}" type="button"><svg viewBox="0 0 240 80" aria-hidden="true">
+    <rect x="2" y="2" width="236" height="76" rx="3" fill="#e3f3f8" stroke="#7fb3c2" stroke-width="2" stroke-dasharray="6 4"/>
+    <ellipse cx="120" cy="40" rx="40" ry="24" fill="rgba(140,190,230,.45)" stroke="rgba(70,120,160,.6)"/>
+    ${id === "e" ? '<text x="120" y="50" font-size="30" text-anchor="middle" font-family="Georgia" font-weight="bold" fill="#222">e</text>' : `<ellipse cx="120" cy="40" rx="20" ry="12" fill="${col}" opacity=".75"/>`}</svg><span>${esc(sName(id))}</span></button>`;
+}
+function drawTray(){
+  const prepared = app.tab === "slides";
+  $("bench").innerHTML = `<div class="tray-head">${esc(t(prepared ? "pickPrepared" : "pickSpec"))}</div><div class="slidetray ${prepared ? "" : "wettray"}">${
+    SPEC_IDS.filter(id => SPECIMENS[id].kind === (prepared ? "prepared" : "wet")).map(prepared ? slideCard : wetCard).join("")}</div>`;
+}
+function choosePrepared(id){
+  Object.assign(W, { snap:null, spec:id, step:SPECIMENS[id].steps.length, coverAsk:false, bubbles:false, msg:null, hint:false, mount:0, part:null, crash:false });
+  const s = SPECIMENS[id]; W.px = s.start.x; W.py = s.start.y;
+  if (M.S){ M.S.state.slide = false; M.S.sample.material.color.setHex(s.color); }
+  toScope();
+}
+
 function choose(id){
+  if (SPECIMENS[id].kind === "prepared") return choosePrepared(id);
   Object.assign(W, { snap:null, spec:id, stage:"prep", step:0, coverAsk:false, bubbles:false, msg:null, hint:false, mount:0, part:null, crash:false });
   const s = SPECIMENS[id]; W.px = s.start.x; W.py = s.start.y;
   if (M.S){ M.S.state.slide = false; M.S.sample.material.color.setHex(s.color); }
@@ -2670,6 +3553,11 @@ const ICON = {
   methyl:'<rect x="14" y="8" width="18" height="22" rx="3" fill="#eef0f3" stroke="#889"/><rect x="17" y="3" width="12" height="6" fill="#556"/><text x="23" y="24" font-size="8" text-anchor="middle" font-family="Arial" font-weight="bold" fill="#334">MC</text>',
   onionskin:'<path d="M6 28C8 12 22 4 40 6 34 18 24 26 6 28z" fill="#f3e6c8" stroke="#b08b4f"/><path d="M10 26C14 16 24 10 36 9" stroke="#c9a46a" fill="none"/>',
   iodine:'<rect x="14" y="8" width="18" height="22" rx="3" fill="#a8661a" stroke="#6b3e0c"/><rect x="17" y="3" width="12" height="6" fill="#333"/><text x="23" y="24" font-size="9" text-anchor="middle" font-family="Arial" font-weight="bold" fill="#fff">I₂</text>',
+  pondwater:'<rect x="20" y="2" width="8" height="10" rx="3" fill="#e35d5d"/><path d="M22 12h4l-1 14h-2z" fill="#cfe7c8" stroke="#6a8a60"/><path d="M24 27c-3 4 3 4 0 0z" fill="#7fae5a"/>',
+  potato:'<ellipse cx="22" cy="20" rx="17" ry="11" fill="#c9a26a" stroke="#8a6a3a"/><circle cx="16" cy="17" r="1.5" fill="#8a6a3a"/><circle cx="28" cy="22" r="1.5" fill="#8a6a3a"/>',
+  yeast:'<path d="M14 6h18v4l-2 2v16a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3V12l-2-2z" fill="#efe3c4" stroke="#a08a50"/><circle cx="21" cy="20" r="2" fill="#c8b07a"/><circle cx="26" cy="24" r="1.5" fill="#c8b07a"/>',
+  redonion:'<path d="M6 28C10 10 24 4 40 6 34 20 22 28 6 28z" fill="#b5457a" stroke="#7a2350"/><path d="M10 26C14 16 24 10 36 9" stroke="#e7a3c4" fill="none"/>',
+  hair:'<path d="M4 26C14 6 30 30 42 8" fill="none" stroke="#4a3020" stroke-width="2"/>',
   toothpick:'<path d="M6 28L40 6" stroke="#c9a46a" stroke-width="3" stroke-linecap="round"/>',
   blue:'<rect x="14" y="8" width="18" height="22" rx="3" fill="#2f55c8" stroke="#1b3277"/><rect x="17" y="3" width="12" height="6" fill="#333"/>',
   cover:'<rect x="12" y="6" width="22" height="22" fill="rgba(220,240,250,.7)" stroke="#7fb3c2"/>',
@@ -2682,8 +3570,11 @@ function slideSVG(){
   const prepared = s.kind === "prepared";
   if (prepared && done.has("box")){
     g += '<rect x="10" y="15" width="280" height="80" rx="3" fill="#e3f3f8" stroke="#7fb3c2" stroke-width="2"/><rect x="10" y="15" width="70" height="80" fill="#fbf7ee" stroke="#7fb3c2" stroke-width="2"/>';
-    g += '<text x="45" y="50" font-size="12" text-anchor="middle" font-family="Arial" font-weight="bold" fill="#333">Onion</text><text x="45" y="66" font-size="12" text-anchor="middle" font-family="Arial" font-weight="bold" fill="#333">root tip</text>';
-    g += '<path d="M135 55h50q14 0 14 0q0 0-14 0" stroke="#8a3d7a" stroke-width="10" stroke-linecap="round"/>';
+    const words = sName(W.spec).split(" "), half = Math.ceil(words.length / 2);
+    [words.slice(0, half).join(" "), words.slice(half).join(" ")].forEach((ln, k) => { g += `<text x="45" y="${48 + k * 16}" font-size="10" text-anchor="middle" font-family="Arial" font-weight="bold" fill="#333">${esc(ln)}</text>`; });
+    const col = "#" + s.color.toString(16).padStart(6, "0");
+    g += W.spec === "onion" ? '<path d="M135 55h50q14 0 14 0q0 0-14 0" stroke="#8a3d7a" stroke-width="10" stroke-linecap="round"/>'
+       : `<ellipse cx="165" cy="55" rx="34" ry="20" fill="${col}" opacity=".55"/>`;
     g += '<rect x="120" y="25" width="90" height="60" fill="rgba(255,255,255,.3)" stroke="#8bb" stroke-width="1.5"/>';
     return wrap(g);
   }
@@ -2749,9 +3640,10 @@ function drawBench(){
   const used = new Set(s.steps.slice(0, W.step).map(x => x.tool));
   const top = W.anim ? coverAnimHTML(W.anim) : W.coverAsk ? coverChoiceHTML() : slideSVG();
   $("bench").innerHTML = `<div class="slidebox">${top}</div>
-    <div class="tools" ${W.anim || W.coverAsk ? "hidden" : ""}>${TOOL_IDS.map(id => `<button class="tool ${used.has(id) ? "used" : ""}" data-tool="${id}" type="button"><svg viewBox="0 0 46 34" aria-hidden="true">${ICON[id]}</svg>${esc(L(TOOLS[id]))}</button>`).join("")}</div>`;
+    <div class="tools" ${W.anim || W.coverAsk ? "hidden" : ""}>${TOOL_IDS.filter(id => id !== "box").map(id => `<button class="tool ${used.has(id) ? "used" : ""}" data-tool="${id}" type="button"><svg viewBox="0 0 46 34" aria-hidden="true">${ICON[id]}</svg>${esc(L(TOOLS[id]))}</button>`).join("")}</div>`;
 }
 $("bench").addEventListener("click", e => {
+  const sc = e.target.closest(".slidecard"); if (sc){ choose(sc.dataset.wspec); return; }
   const cb = e.target.closest("[data-wcover]"); if (cb){ chooseCover(cb.dataset.wcover); return; }
   const b = e.target.closest("[data-tool]"); if (!b || W.stage !== "prep" || W.coverAsk || W.bubbles || W.anim) return;
   const s = SPECIMENS[W.spec], id = b.dataset.tool, want = s.steps[W.step];
@@ -2779,6 +3671,16 @@ function toScope(){
   if (M.S){ M.S.state.slide = false; M.S.state.light = false; M.S.state.stageH = .1; M.S.setObjective(1); }
   setOverlay(null); M.lookAt(M.VIEWS.stage); M.renderPanel();
 }
+// One step: the hand clips the slide in; the light comes on and the 4× objective turns into place; then look.
+function insertSlide(){
+  if (W.inserting) return; W.inserting = true;
+  M.lookAt(M.VIEWS.clips);
+  M.handDo("clips", "slideOn");
+  setTimeout(() => {
+    if (M.S){ M.S.state.light = true; M.S.setObjective(0); }
+    W.inserting = false; W.mount = 3; mountDo(3);
+  }, M.reduced ? 50 : 1500);
+}
 function mountDo(k){
   if (k !== W.mount) return;
   const st = M.S && M.S.state;
@@ -2786,11 +3688,13 @@ function mountDo(k){
   if (k === 1 && st){ M.lookAt(M.VIEWS.power); M.handDo("power", "lightOn"); }
   if (k === 2 && M.S){ M.lookAt(M.VIEWS.obj4); M.handDo("obj4", "obj0"); }
   W.mount++;
-  if (k === 3){ W.stage = "view"; W.part = null; setOverlay("eye"); }
+  if (k === 3){ W.stage = "view"; W.part = null; W.coarse = M.S ? M.S.state.stageH : .1; W.fine = .5; syncSlide(); setOverlay("eye"); M.lookAt(EYE_VIEW); }
   M.renderPanel();
 }
 
 // ---------- 4. the eyepiece view ----------
+// While looking, the 3D microscope stays on the left (seen from its side) and the round eyepiece view sits top-right.
+const EYE_VIEW = { th:-90, ph:82, r:105, ty:14 };
 const cv = $("eyebig"), g = cv.getContext("2d"), eyepins = $("eyepins");
 let size = 0, lastV = null, dirty = true;
 function sizeEye(){
@@ -2804,17 +3708,17 @@ function blurPx(){
   const d = Math.abs(M.S.state.stageH - BEST), dof = DOF[power()];
   return d < dof * .5 ? 0 : Math.min(16, (d - dof * .5) / dof * 3.2) * size / 700;
 }
-function brightness(){ if (!M.S) return 1; return .7 + .3 * (M.S.holeSizes[M.S.state.disc] / .55); }
+function brightness(){ if (!M.S) return 1; return (.7 + .3 * (M.S.holeSizes[M.S.state.disc] / .55)) * (.35 + .75 * M.S.state.bright); }   // diaphragm × dimmer (a little over 1 = extra bright)
 // Still pictures for TEST PREP use the same eyepiece window
 let still = null;
-M.wet.showImage = o => { still = o; setOverlay("eye"); dirty = true; };
+M.wet.showImage = o => { still = o; setOverlay("eye"); $("eyebox").classList.remove("live"); dirty = true; };
 M.wet.hide = () => { still = null; setOverlay(null); };
 
 // Fast focus: blur + brightness as a CSS filter on the canvas (the graphics chip does it, no redraw)
 function setLook(){
   if (still || !M.S){ cv.style.filter = "none"; return; }
   const b = blurPx() / DPR, br = brightness();
-  cv.style.filter = (b > .2 ? `blur(${b.toFixed(2)}px) ` : "") + (br < .999 ? `brightness(${br.toFixed(2)})` : "") || "none";
+  cv.style.filter = (b > .2 ? `blur(${b.toFixed(2)}px) ` : "") + (Math.abs(br - 1) > .001 ? `brightness(${br.toFixed(2)})` : "") || "none";
 }
 function paint(){
   if (!size) sizeEye();
@@ -2829,7 +3733,7 @@ const pinEls = {};
 function partList(){
   const s = SPECIMENS[W.spec], p = power(), out = [];
   for (const k in s.parts) if (s.parts[k].min <= p) out.push({ key:k, txt:s.parts[k] });
-  if (W.spec === "onion" && W.mitosis && p === 40) for (const k in s.stages) out.push({ key:k, txt:s.stages[k], stage:true });
+  if (s.stages && W.mitosis && p === 40) for (const k in s.stages) out.push({ key:k, txt:s.stages[k], stage:true });
   return out;
 }
 function placePins(){
@@ -2861,8 +3765,31 @@ function placePins(){
       el.l.style.transform = `translate(${x0.toFixed(1)}px, ${y.toFixed(1)}px) translate(0, -50%)`; }
   });
 }
+// white lines from the 3D eyepiece out to the round view (like a zoom-in)
+const lines = document.createElementNS("http://www.w3.org/2000/svg", "svg"); lines.id = "eyelines"; lines.innerHTML = '<line/><line/>';
+$("eyebox").prepend(lines);
+// camera button on the round view = Copy picture (works only when in focus)
+const camBtn = document.createElement("button"); camBtn.type = "button"; camBtn.className = "cambtn"; camBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+camBtn.addEventListener("click", () => { if (inFocus()) copySnap(); else { const a = $("w-status"); if (a) a.innerHTML = `<p class="fb info">${esc(t("snapNeed"))}</p>`; lastLive = ""; } });
+$("eyebox").appendChild(camBtn);
+function placeLines(){
+  const live = $("eyebox").classList.contains("live");
+  lines.style.display = camBtn.style.display = live ? "" : "none";
+  if (!live || !M.S) return;
+  const bx = $("eyebox").getBoundingClientRect(), cr = $("eyebig").getBoundingClientRect();
+  const v = new THREE.Vector3(); M.S.anchors.eyepiece[0].getWorldPosition(v); v.project(M.S.camera);
+  const px = (v.x + 1) / 2 * bx.width, py = (1 - v.y) / 2 * bx.height;
+  const cx = cr.left - bx.left + cr.width / 2, cy = cr.top - bx.top + cr.height / 2, r = cr.width / 2;
+  const d = Math.hypot(px - cx, py - cy); const ls = lines.querySelectorAll("line");
+  if (d <= r){ ls.forEach(l => l.setAttribute("x1", -9)); return; }
+  const th = Math.atan2(py - cy, px - cx), al = Math.acos(r / d);
+  [th + al, th - al].forEach((a, k) => { const l = ls[k]; l.setAttribute("x1", px); l.setAttribute("y1", py); l.setAttribute("x2", cx + r * Math.cos(a)); l.setAttribute("y2", cy + r * Math.sin(a)); });
+  camBtn.classList.toggle("off", !inFocus());
+  camBtn.title = inFocus() ? t("snapBtn") : t("snapNeed"); camBtn.setAttribute("aria-label", camBtn.title);
+}
 M.frames.push((now, dt) => {
   if (app.overlay !== "eye") return;
+  placeLines();
   if (!still) W.time += dt;
   const key = [W.spec, power(), M.S && M.S.state.light, W.px.toFixed(4), W.py.toFixed(4), app.labels, app.dots, W.part, W.mitosis, size, still && still.key].join("|");
   if (dirty || key !== paint.key || (!still && Spec.animated(W.spec, power()))){ paint.key = key; dirty = false; paint(); }
@@ -2877,7 +3804,7 @@ cv.addEventListener("pointermove", e => {
   pan(dx / lastV.ppm, dy / lastV.ppm);
 });
 cv.addEventListener("pointerup", () => drag = null); cv.addEventListener("pointercancel", () => drag = null);
-function pan(dx, dy){ const ext = Spec.extent(W.spec); W.px = Math.max(-ext, Math.min(ext, W.px + dx)); W.py = Math.max(-ext, Math.min(ext, W.py + dy)); }
+function pan(dx, dy){ const e = Spec.extent(W.spec); W.px = Math.max(-e, Math.min(e, W.px + dx)); W.py = Math.max(-e, Math.min(e, W.py + dy)); syncSlide(); }
 
 // ---------- panel ----------
 function objRow(){
@@ -2886,8 +3813,9 @@ function objRow(){
 }
 function render(){
   if (W.stage === "pick" || !W.spec){
-    return `<div><p class="eyebrow">${esc(t("wet"))}</p><h2>${esc(t("pickSpec"))}</h2></div>
-      <div class="speclist">${SPEC_IDS.map(id => `<button data-wspec="${id}" aria-pressed="${W.spec === id}"><small>${esc(SPECIMENS[id].kind === "prepared" ? t("kindPrepared") : t("kindWet"))}</small><b>${esc(sName(id))}</b></button>`).join("")}</div>`;
+    const kind = kindFor(app.tab);
+    return `<div><p class="eyebrow">${esc(t(app.tab === "slides" ? "slides" : "wet"))}</p><h2>${esc(t(kind === "prepared" ? "pickPrepared" : "pickSpec"))}</h2></div>
+      <div class="speclist">${SPEC_IDS.filter(id => SPECIMENS[id].kind === kind).map(id => `<button data-wspec="${id}" aria-pressed="${W.spec === id}"><small>${esc(SPECIMENS[id].kind === "prepared" ? t("kindPrepared") : t("kindWet"))}</small><b>${esc(sName(id))}</b></button>`).join("")}</div>`;
   }
   const s = SPECIMENS[W.spec], n = s.steps.length;
   const back = `<div class="row"><button class="btn ghost" data-wpick="1">${esc(t("otherSpec"))}</button><button class="btn ghost" data-wreset="1">${esc(t("startOver"))}</button></div>`;
@@ -2908,98 +3836,77 @@ function render(){
         ${W.hint ? `<p class="fb info">${esc(L(cur))}</p>` : ""}
         ${W.msg ? `<p class="fb ${W.msg.ok ? "ok" : "bad"}">${esc(W.msg.text)}</p>` : ""}`;
     }
-    return `<div><p class="eyebrow">${esc(t("wet"))}</p><h2>${esc(title)}</h2></div>${body}${doneList}${back}`;
+    return `<div><p class="eyebrow">${esc(t(app.tab === "slides" ? "slides" : "wet"))}</p><h2>${esc(title)}</h2></div>${body}${doneList}${back}`;
   }
   if (W.stage === "mount"){
+    // Quick version (Jaime): one button puts the slide in. Just a reminder about low power.
     return `<div><p class="eyebrow">${esc(sName(W.spec))}</p><h2>${esc(t("mountTitle"))}</h2></div>
-      <ul class="checklist">${MOUNT.map((m, k) => `<li class="${k < W.mount ? "done" : ""}"><b class="n">${k < W.mount ? "✓" : k + 1}</b><span>${esc(t(m))}</span>
-        ${k === W.mount ? `<button class="btn" data-wmount="${k}">${esc(k === 3 ? t("lookBtn") : t("doIt"))}</button>` : ""}</li>`).join("")}</ul>${back}`;
+      <p class="fb info" style="font-weight:700">${esc(t("lowReminder"))}</p>
+      <div class="row"><button class="btn" data-winsert="1">${esc(t("insertBtn"))}</button></div>${back}`;
   }
   // looking through the eyepiece
   const st = M.S ? M.S.state : { obj:0, light:true, stageH:BEST, disc:2 };
   const p = power(), b = blurPx();
   const parts = partList(), nextP = Math.min(...Object.values(s.parts).map(x => x.min).filter(m => m > p), 99), more = nextP < 99;
-  let status = !st.light ? `<p class="fb bad">${esc(t("noLight"))}</p>` : W.coarseWarn ? `<p class="fb bad">${esc(t("coarseStop"))}</p>` : W.crash ? `<p class="fb bad">${esc(t("crash"))}</p>` : b > .4 ? `<p class="fb info">${esc(t("blurry"))}</p>` : `<p class="fb ok">${esc(t("sharp"))}</p>`;
+  let status = statusHTML();
+  // (message comes from statusHTML() so the sliders can refresh it without redrawing the panel)
   const info = W.part && (s.parts[W.part] || (s.stages && s.stages[W.part]));
   const infoHTML = info ? `<div><p class="eyebrow">${esc(t("explore"))}</p><h2 class="big">${esc(L(info)[0])}</h2><p style="margin-top:6px">${esc(L(info)[1])}</p><div class="row" style="margin-top:6px">${M.sayBtn(L(info)[0] + ". " + L(info)[1])}</div></div>`
     : `<p class="small">${esc(parts.length ? t("partsHere") : "")} ${esc(more ? t("morePower", { p:nextP + "×" }) : "")}</p>`;
-  return `<div><p class="eyebrow">${esc(t("wet"))}</p><h2>${esc(t("viewing", { s:sName(W.spec), p:(p * 10) + "×" }))}</h2></div>
-    ${status}
-    ${snapHTML()}
+  return `<div><p class="eyebrow">${esc(t(app.tab === "slides" ? "slides" : "wet"))}</p><h2>${esc(t("viewing", { s:sName(W.spec), p:(p * 10) + "×" }))}</h2></div>
+    <div id="w-status">${status}</div>
+    <div id="w-snapwrap">${snapHTML()}</div>
     <div><p class="small">${esc(t("pickObj"))}</p>${objRow()}</div>
-    <div><p class="small"><b>${esc(PARTS.coarse[app.lang][0])}</b> · ${esc(t("only4"))}</p><div class="row">
-      <button class="btn ghost" data-wcoarse="1" ${p !== 4 ? 'aria-disabled="true"' : ""}>${esc(t("coarseUp"))}</button><button class="btn ghost" data-wcoarse="-1" ${p !== 4 ? 'aria-disabled="true"' : ""}>${esc(t("coarseDown"))}</button></div></div>
-    <div><p class="small"><b>${esc(PARTS.fine[app.lang][0])}</b></p><div class="row">
-      <button class="btn ghost" data-wfine="1">${esc(t("fineUp"))}</button><button class="btn ghost" data-wfine="-1">${esc(t("fineDown"))}</button></div></div>
-    <p class="fb info" style="font-weight:700">${esc(t("coarseRule"))}</p>
-    <div class="row"><button class="btn ghost" data-wlight="1">${esc(st.light ? t("lightOff") : t("lightOn"))}</button>
-      <button class="btn ghost" data-wdisc="1">${esc(t("discNext"))}</button><span class="small">${esc(t("hole", { n:st.disc + 1 }))}</span></div>
-    <div class="row" style="align-items:flex-start;gap:14px"><div><p class="small">${esc(t("moveSlide"))}</p>
-      <div class="pad"><span></span><button data-wmove="up" aria-label="${esc(t("moveSlide"))} ↑">↑</button><span></span>
-        <button data-wmove="left" aria-label="${esc(t("moveSlide"))} ←">←</button><span></span><button data-wmove="right" aria-label="${esc(t("moveSlide"))} →">→</button>
-        <span></span><button data-wmove="down" aria-label="${esc(t("moveSlide"))} ↓">↓</button><span></span></div></div>
-      <p class="small" style="flex:1 1 10em">${esc(t("moveNote"))}</p></div>
-    ${W.spec === "onion" ? `<label class="switch"><input type="checkbox" id="w-mitosis" ${W.mitosis ? "checked" : ""} ${p < 40 ? "disabled" : ""}><span>${esc(t("mitosisSw"))}${p < 40 ? " (40×)" : ""}</span></label>` : ""}
+    <div class="sliders">
+      <label class="sl" for="w-coarse"><span><b>${esc(PARTS.coarse[app.lang][0])}</b> <small>${esc(t("only4"))}</small></span>
+        <input type="range" id="w-coarse" min="0" max="1000" value="${Math.round(W.coarse * 1000)}" class="${p !== 4 ? "locked" : ""}"></label>
+      <label class="sl" for="w-fine"><span><b>${esc(PARTS.fine[app.lang][0])}</b></span>
+        <input type="range" id="w-fine" min="0" max="1000" value="${Math.round(W.fine * 1000)}"></label>
+      <label class="sl" for="w-bright"><span><b>${esc(PARTS.dimmer[app.lang][0])}</b></span>
+        <input type="range" id="w-bright" min="0" max="1000" value="${Math.round((M.S ? M.S.state.bright : .8) * 1000)}"></label>
+      <label class="sl" for="w-lr"><span><b>${esc(t("slideLR"))}</b></span>
+        <input type="range" id="w-lr" min="0" max="1000" value="${lrVal()}"></label>
+      <label class="sl" for="w-ud"><span><b>${esc(t("slideUD"))}</b></span>
+        <input type="range" id="w-ud" min="0" max="1000" value="${udVal()}"></label>
+    </div>
+    <p class="small">${esc(t("moveNote"))}</p>
+    ${s.stages ? `<label class="switch"><input type="checkbox" id="w-mitosis" ${W.mitosis ? "checked" : ""} ${p < 40 ? "disabled" : ""}><span>${esc(t("mitosisSw"))}${p < 40 ? " (40×)" : ""}</span></label>` : ""}
     ${infoHTML}
     <div class="row"><button class="btn ghost" data-wback3d="1">${esc(t("back3d"))}</button></div>${back}`;
+}
+function statusHTML(){
+  const st = M.S ? M.S.state : { light:true }, b = blurPx();
+  return !st.light ? `<p class="fb bad">${esc(t("noLight"))}</p>` : W.coarseWarn ? `<p class="fb bad">${esc(t("coarseStop"))}</p>`
+    : W.crash ? `<p class="fb bad">${esc(t("crash"))}</p>` : b > .4 ? `<p class="fb info">${esc(t("blurry"))}</p>` : `<p class="fb ok">${esc(t("sharp"))}</p>`;
+}
+// update only the message and the picture box (keeps the slider you are dragging alive)
+let lastLive = "";
+function refreshLive(){
+  const key = statusHTML() + "|" + inFocus() + "|" + app.lang;
+  if (key === lastLive) return; lastLive = key;
+  const a = $("w-status"), b = $("w-snapwrap");
+  if (a) a.innerHTML = statusHTML();
+  if (b) b.innerHTML = snapHTML();
+}
+// ---------- sliders: coarse + fine focus, and moving the slide ----------
+// Focus = coarse position + a small fine adjustment (fine slider covers ±0.06 around the coarse spot).
+W.coarse = .1; W.fine = .5;
+function applyFocus(){ setFocus(W.coarse + (W.fine - .5) * .12); if (M.S) M.S.fineTurn = W.fine; refreshLive(); }
+const ext = () => W.spec ? Spec.extent(W.spec) : 1;
+// slider → slide position (sliding the slide RIGHT moves the picture LEFT, like a real microscope)
+const lrVal = () => Math.round((1 - (W.px / ext() + 1) / 2) * 1000);
+const udVal = () => Math.round(((W.py / ext() + 1) / 2) * 1000);
+function syncSlide(){
+  if (M.S) M.S.slideShift = { x:-W.px * 1.6, z:W.py * 1.6 };
+  const lr = $("w-lr"), ud = $("w-ud");
+  if (lr && document.activeElement !== lr) lr.value = lrVal();
+  if (ud && document.activeElement !== ud) ud.value = udVal();
 }
 function setFocus(v){
   if (!M.S) return;
   if (power() === 40 && v > MAX40){ v = MAX40; W.crash = true; } else W.crash = false;
   M.S.state.stageH = Math.max(0, Math.min(1, v));
 }
-// ---------- the focus knob you can turn (next to the eyepiece view) ----------
-// Outer black ridged ring = COARSE focus (big moves, 4× only). Blue center = FINE focus (tiny moves).
-// Drag up = stage up. Mouse wheel works too. The panel buttons do the same thing (keyboard / screen readers).
-const knobBox = document.createElement("div"); knobBox.className = "knobs"; knobBox.setAttribute("aria-hidden", "true");
-const ridges = Array.from({ length:36 }, (_, k) => { const a = k / 36 * Math.PI * 2; return `<line x1="${(60 + Math.cos(a) * 46).toFixed(1)}" y1="${(60 + Math.sin(a) * 46).toFixed(1)}" x2="${(60 + Math.cos(a) * 57).toFixed(1)}" y2="${(60 + Math.sin(a) * 57).toFixed(1)}"/>`; }).join("");
-knobBox.innerHTML = `<svg viewBox="0 0 120 120">
-  <g class="ring" id="k-coarse"><circle class="ringfill" cx="60" cy="60" r="58" fill="#1b1c1f" stroke="#55595f" stroke-width="2"/><g stroke="#4a4e54" stroke-width="3">${ridges}</g><circle cx="60" cy="9" r="3.5" fill="#d9dde2"/></g>
-  <g id="k-fine"><circle cx="60" cy="60" r="33" fill="#2f5a92" stroke="#9cb8de" stroke-width="2"/><rect x="57" y="31" width="6" height="18" rx="2" fill="#cfe0f5"/></g>
-</svg><div class="klab"><span><i style="background:#1b1c1f;border:1px solid #888"></i><b id="k-lc"></b></span><span><i style="background:#2f5a92"></i><b id="k-lf"></b></span></div><div id="k-help" style="font-weight:400;opacity:.85;max-width:150px"></div>`;
-$("eyebox").appendChild(knobBox);
-const kSvg = knobBox.querySelector("svg");
-function drawKnob(){
-  if (!M.S) return;
-  const h = M.S.state.stageH;
-  knobBox.querySelector("#k-coarse").setAttribute("transform", `rotate(${(h * 720).toFixed(1)} 60 60)`);   // coarse: ~2 turns from bottom to top
-  knobBox.querySelector("#k-fine").setAttribute("transform", `rotate(${(h * 7200).toFixed(1)} 60 60)`);   // fine: many turns for the same distance
-  knobBox.classList.toggle("warn", !!W.coarseWarn);
-  $("k-lc").textContent = t("kCoarse") + (power() !== 4 ? " ✕" : ""); $("k-lf").textContent = t("kFine"); $("k-help").textContent = t("knobHelp");
-  knobBox.hidden = !!still;
-}
-// Which part of the knob is under the pointer? (outside the blue center = coarse)
-function knobPart(e){ const r = kSvg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 120 - 60, y = (e.clientY - r.top) / r.height * 120 - 60; return Math.hypot(x, y) > 36 ? "coarse" : "fine"; }
-let lastStatus = "";
-function turn(part, amount){       // amount > 0 = stage up
-  if (part === "coarse" && power() !== 4){ if (!W.coarseWarn){ W.coarseWarn = true; M.renderPanel(); } drawKnob(); return false; }
-  W.coarseWarn = false;
-  setFocus(M.S.state.stageH + amount * (part === "coarse" ? 1 : (power() === 40 ? .5 : 1)));
-  drawKnob();
-  // only redraw the side panel when the message would change (keeps dragging smooth)
-  const st = (blurPx() > .4 ? "b" : "s") + (W.crash ? "c" : "");
-  if (st !== lastStatus){ lastStatus = st; M.renderPanel(); }
-  return true;
-}
-let kDrag = null;
-// Drag up/down (up = stage up). All the small pointer moves are added up and applied once per frame, so it stays smooth.
-let pending = 0, raf = 0;
-function queue(amount){ pending += amount; if (!raf) raf = requestAnimationFrame(() => { raf = 0; const a = pending; pending = 0; if (kDrag || a) turn(kDrag ? kDrag.part : lastPart, a); }); }
-let lastPart = "fine";
-kSvg.addEventListener("pointerdown", e => { kSvg.setPointerCapture(e.pointerId); kDrag = { part:knobPart(e), y:e.clientY }; lastPart = kDrag.part; e.preventDefault(); });
-kSvg.addEventListener("pointermove", e => {
-  if (!kDrag) return;
-  const k = kDrag.part === "coarse" ? .004 : .0005;
-  for (const ev of (e.getCoalescedEvents ? e.getCoalescedEvents() : [e])){
-    const dy = kDrag.y - ev.clientY; kDrag.y = ev.clientY;
-    const amt = dy;                         // drag up = stage up
-    if (amt) queue(amt * k);
-  }
-});
-kSvg.addEventListener("pointerup", () => kDrag = null); kSvg.addEventListener("pointercancel", () => kDrag = null);
-kSvg.addEventListener("wheel", e => { e.preventDefault(); lastPart = knobPart(e); queue(-e.deltaY * (lastPart === "coarse" ? .0004 : .00005)); }, { passive:false });
-M.frames.push(() => { if (app.overlay === "eye") drawKnob(); });
-
 // ---------- "screenshot" for the Google Doc (only when the image is in focus) ----------
 // Builds one picture: title, the eyepiece view (sharp, with optional labels), and a caption with the date (no name — Jaime).
 // Copies it to the clipboard; if the browser blocks that, the picture is shown for right-click → Copy image.
@@ -3069,14 +3976,15 @@ document.getElementById("pbody").addEventListener("input", e => {
 M.clicks.push(b => {
   const d = b.dataset;
   if (d.wspec){ choose(d.wspec); return true; }
-  if (d.wpick){ W.stage = "pick"; W.spec = null; setOverlay(null); if (M.S) M.S.state.slide = false; M.renderPanel(); return true; }
+  if (d.wpick){ W.stage = "pick"; W.spec = null; if (M.S) M.S.state.slide = false; restore(); M.renderPanel(); return true; }
   if (d.wreset){ choose(W.spec); return true; }
   if (d.whint){ W.hint = true; M.renderPanel(); return true; }
   if (d.wcover){ chooseCover(d.wcover); return true; }
   if (d.wlift){ W.bubbles = false; W.msg = null; drawBench(); M.renderPanel(); return true; }
   if (d.wscope){ toScope(); return true; }
   if (d.wmount !== undefined){ mountDo(+d.wmount); return true; }
-  if (d.wobj !== undefined){ M.S.setObjective(+d.wobj); W.part = null; W.coarseWarn = false; W.snap = null; if (+d.wobj === 2 && M.S.state.stageH > MAX40) M.S.state.stageH = MAX40; W.crash = false; M.renderPanel(); return true; }
+  if (d.winsert){ insertSlide(); return true; }
+  if (d.wobj !== undefined){ M.S.setObjective(+d.wobj); W.part = null; W.coarseWarn = false; W.snap = null; W.crash = false; applyFocus(); M.renderPanel(); return true; }
   // Coarse focus: big moves, ONLY at 4×. At 10× / 40× it is blocked with a reminder.
   if (d.wcoarse){ if (power() !== 4){ W.coarseWarn = true; } else { W.coarseWarn = false; setFocus(M.S.state.stageH + (+d.wcoarse) * .06); } M.renderPanel(); return true; }
   // Fine focus: tiny moves, any objective
@@ -3085,11 +3993,21 @@ M.clicks.push(b => {
   if (d.wdisc){ M.S.state.disc = (M.S.state.disc + 1) % 5; M.renderPanel(); return true; }
   if (d.wmove){ const step = Spec.fovOf(power()) * .12, m = { left:[step, 0], right:[-step, 0], up:[0, step], down:[0, -step] }[d.wmove]; pan(m[0], m[1]); return true; }
   if (d.wsnap){ copySnap(); return true; }
-  if (d.wback3d){ W.stage = "mount"; W.mount = 3; setOverlay(null); M.lookAt(M.VIEWS.stage); M.renderPanel(); return true; }
+  if (d.wback3d){ W.stage = "mount"; W.mount = 3; if (M.S){ M.S.slideShift = { x:0, z:0 }; } setOverlay(null); M.lookAt(M.VIEWS.stage); M.renderPanel(); return true; }
   return false;
 });
 // focus slider + mitosis switch (they don't re-draw the panel while you drag)
 document.getElementById("pbody").addEventListener("input", e => {
+  const v = +e.target.value / 1000;
+  if (e.target.id === "w-coarse"){
+    // Coarse focus is ONLY for 4×: at 10×/40× the slider snaps back and the Stop! reminder shows
+    if (power() !== 4){ e.target.value = Math.round(W.coarse * 1000); W.coarseWarn = true; refreshLive(); return; }
+    W.coarseWarn = false; W.coarse = v; applyFocus();
+  }
+  if (e.target.id === "w-fine"){ W.coarseWarn = false; W.fine = v; applyFocus(); }
+  if (e.target.id === "w-bright" && M.S){ M.S.state.bright = v; }
+  if (e.target.id === "w-lr"){ W.px = (1 - v * 2) * ext(); syncSlide(); }
+  if (e.target.id === "w-ud"){ W.py = (v * 2 - 1) * ext(); syncSlide(); }
   if (e.target.id === "w-mitosis"){ W.mitosis = e.target.checked; W.part = null; }
 });
 // keep the eye window sized when the page changes
@@ -3097,8 +4015,8 @@ document.getElementById("pbody").addEventListener("input", e => {
 M.chrome.push(() => {
   if (app.prep) return;
   if (still) still = null;
-  if (M.testing() || app.tab !== "wet"){ if (app.overlay) setOverlay(null); return; }
-  const need = (W.stage === "prep" || W.stage === "ready") ? "bench" : W.stage === "view" ? "eye" : null;
+  if (M.testing() || !isSlideTab(app.tab)){ if (app.overlay) setOverlay(null); return; }
+  const need = (W.stage === "pick" || !W.spec) || W.stage === "prep" || W.stage === "ready" ? "bench" : W.stage === "view" ? "eye" : null;
   if (need !== app.overlay) restore(); else if (app.overlay === "eye") sizeEye();
 });
 })();
