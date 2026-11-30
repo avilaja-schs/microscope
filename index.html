@@ -468,9 +468,9 @@ const PARTS = {
     es:["Interruptor de encendido","El botón pequeño encima de la base, justo delante de la luz.","Presiónalo para encender o apagar la luz.","¿Qué parte usas para encender la luz?"],
     vi:["Công tắc nguồn","Nút nhỏ trên mặt đế kính, ngay phía trước đèn.","Nhấn nó để bật hoặc tắt đèn.","Bạn dùng bộ phận nào để bật đèn?"] },
   dimmer: {
-    en:["Light dimmer (brightness control)","The ridged wheel on the front of the base.","Roll it to make the light brighter or dimmer. Use less light for clear, thin specimens and more light at high power.","Which part makes the light brighter or dimmer?"],
-    es:["Regulador de luz (control de brillo)","La rueda con rayas en el frente de la base.","Gírala para que la luz sea más brillante o más tenue. Usa menos luz para muestras claras y delgadas, y más luz con aumento alto.","¿Qué parte hace la luz más brillante o más tenue?"],
-    vi:["Núm chỉnh độ sáng","Bánh xe có rãnh ở mặt trước đế kính.","Lăn nó để đèn sáng hơn hoặc tối hơn. Dùng ít ánh sáng cho mẫu mỏng, trong suốt và nhiều ánh sáng ở độ phóng đại cao.","Bộ phận nào làm đèn sáng hơn hoặc tối hơn?"] },
+    en:["Light dimmer (brightness control)","The ridged wheel on the side of the base.","Roll it to make the light brighter or dimmer. Use less light for clear, thin specimens and more light at high power.","Which part makes the light brighter or dimmer?"],
+    es:["Regulador de luz (control de brillo)","La rueda con rayas en el costado de la base.","Gírala para que la luz sea más brillante o más tenue. Usa menos luz para muestras claras y delgadas, y más luz con aumento alto.","¿Qué parte hace la luz más brillante o más tenue?"],
+    vi:["Núm chỉnh độ sáng","Bánh xe có rãnh ở mặt bên của đế kính.","Lăn nó để đèn sáng hơn hoặc tối hơn. Dùng ít ánh sáng cho mẫu mỏng, trong suốt và nhiều ánh sáng ở độ phóng đại cao.","Bộ phận nào làm đèn sáng hơn hoặc tối hơn?"] },
   base: {
     en:["Base","The heavy bottom of the microscope.","It holds the microscope steady. Put your other hand under the base when you carry it.","Which part do you hold from underneath when you carry the microscope?"],
     es:["Base","La parte de abajo, pesada, del microscopio.","Mantiene el microscopio firme. Pon tu otra mano debajo de la base cuando lo cargues.","¿Qué parte sostienes por debajo cuando cargas el microscopio?"],
@@ -1494,10 +1494,12 @@ const Scope = (function(){
     // ---- BASE: grey bottom + white top ----
     mesh(flatSlab(roundRect(13.4, 17.4, 2.6), 1.2, .25), M.grey, "base", root).position.set(0, 0.25, 0.5);
     mesh(flatSlab(roundRect(12.6, 16.6, 2.4), 0.9, .4), M.white, "base", root).position.set(0, 1.55, 0.5);
-    // LIGHT DIMMER (brightness control): ridged wheel set into the front of the base, left side (Jaime's photo)
-    mesh(new THREE.BoxGeometry(3.0, 1.0, .3), M.black, "dimmer", root).position.set(-3.0, 1.0, 9.02);              // dark slot
+    // grip groove on the front of the base (decoration, part of the base)
+    const groove = mesh(new THREE.BoxGeometry(4, .35, .3), M.black, "base", root); groove.position.set(-2.5, 1.1, 9.15);
+    // LIGHT DIMMER (brightness control): ridged wheel set into the LEFT SIDE of the base, toward the back (Jaime's photo)
+    mesh(new THREE.BoxGeometry(.3, 1.0, 3.0), M.black, "dimmer", root).position.set(-6.72, 1.0, -2.0);            // dark slot
     const dimmerWheel = mesh(knurl(new THREE.CylinderGeometry(.62, .62, 2.6, 48), 22, .05), M.matte, "dimmer", root);
-    dimmerWheel.rotation.z = Math.PI / 2; dimmerWheel.position.set(-3.0, 1.0, 8.98);
+    dimmerWheel.rotation.order = "ZYX"; dimmerWheel.rotation.x = Math.PI / 2; dimmerWheel.position.set(-6.68, 1.0, -2.0);   // axis front-to-back
     // POWER SWITCH: small oval push button on TOP of the base, centered right in front of the light (Jaime)
     const powerRing = mesh(new THREE.CylinderGeometry(.78, .82, .14, 32), M.grey, "power", root); powerRing.scale.set(1.45, 1, 1); powerRing.position.set(0, 2.9, 6.3);
     const powerWheel = mesh(new THREE.CylinderGeometry(.6, .66, .32, 32), M.matte, "power", root); powerWheel.scale.set(1.45, 1, 1); powerWheel.position.set(0, 3.02, 6.3);
@@ -1655,7 +1657,7 @@ const Scope = (function(){
       fine:      [anchor(knobs[0], -1.9, 0, 0), anchor(knobs[1], 1.9, 0, 0)],
       light:     [anchor(lamp, -1.6, 1.4, 1.0), anchor(lamp, 1.6, 1.4, 1.0)],
       power:     [anchor(root, 0, 3.05, 6.3)],
-      dimmer:    [anchor(root, -3.0, 1.0, 9.62)],
+      dimmer:    [anchor(root, -7.3, 1.0, -2.0)],
       base:      [anchor(root, -4.5, 2.0, 7.6), anchor(root, 4.5, 2.0, 7.6)],
     };
 
@@ -1760,7 +1762,7 @@ const Scope = (function(){
     S.slide.visible = st.slide;
     // light: lens glows, beam shines up from the lamp to the stage, opening glows (dimmer for small disc holes)
     ease("bright", st.bright);
-    if (S.dimmerWheel) S.dimmerWheel.rotation.x = cur.bright * 5;   // the wheel rolls as you change the brightness
+    if (S.dimmerWheel) S.dimmerWheel.rotation.z = cur.bright * 5;   // the wheel rolls as you change the brightness
     const holeK = (0.35 + 0.65 * (S.holeSizes[st.disc] / .55)) * (.25 + .75 * cur.bright);
     S.lensMat.emissiveIntensity = cur.light * 2.2 * (.2 + .8 * cur.bright);
     if (S.powerWheel) S.powerWheel.position.y = 3.02 - cur.light * .1;   // the power button sits pressed in while the light is on
@@ -2738,7 +2740,7 @@ const VIEWS = {
   obj4:{ th:-50, ph:86, r:38, ty:16 }, obj10:{ th:-50, ph:86, r:38, ty:16 }, obj40:{ th:-50, ph:86, r:38, ty:16 },
   stage:{ th:-30, ph:58, r:48, ty:11 },      clips:{ th:-15, ph:45, r:42, ty:12 },  opening:{ th:0, ph:40, r:42, ty:12 },
   diaphragm:{ th:70, ph:95, r:42, ty:10 },   coarse:{ th:-90, ph:86, r:44, ty:9 }, fine:{ th:-90, ph:90, r:38, ty:8 },
-  light:{ th:15, ph:96, r:44, ty:6 }, power:{ th:0, ph:62, r:40, ty:4 }, dimmer:{ th:-20, ph:84, r:36, ty:3 },        base:{ th:-35, ph:80, r:55, ty:6 },
+  light:{ th:15, ph:96, r:44, ty:6 }, power:{ th:0, ph:62, r:40, ty:4 }, dimmer:{ th:-95, ph:84, r:38, ty:3 },        base:{ th:-35, ph:80, r:55, ty:6 },
 };
 const cam = Object.assign({}, HOME), goal = Object.assign({}, HOME);
 function lookAt(v){ if (!v) return; const d = ((v.th - goal.th) % 360 + 540) % 360 - 180; goal.th += d; goal.ph = v.ph; goal.r = v.r; goal.ty = v.ty; }
