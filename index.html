@@ -142,6 +142,12 @@ button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid 
 .panel{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
 .panel p{margin:0}
 .ptabs{display:flex}
+.tgroups{display:flex;flex-wrap:wrap;gap:8px 10px;width:100%}
+.tgroup{display:flex;flex-direction:column;gap:3px;min-width:0}
+.tgroup{flex:1 1 100%}
+.tghead{margin:0;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tghead::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--tgc)}
+.tg-prep{--tgc:#2e8bc0} .tg-lab{--tgc:#3aa35b} .tg-fix{--tgc:#e0782f}
 .ptabs .seg{width:100%}
 .ptabs .seg button{flex:1 1 auto}
 .eyebrow{font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--accent);font-weight:700}
@@ -384,9 +390,15 @@ body.prepmode .panel .speak{border-color:#e0b43a}
     </section>
 
     <aside class="panel" id="panel">
-      <div class="ptabs" id="ptabs"><div class="seg" id="seg-tab">
-        <button data-v="explore">Explore</button><button data-v="find">Find it</button><button data-v="mag">Magnification</button><button data-v="how">How to use</button><button data-v="wet">Wet mount</button><button data-v="slides">Prepared slides</button><button data-v="fix">Troubleshoot</button>
-      </div></div>
+      <!-- Practice tabs in 3 sections (Jaime v30): Preparation · Lab · Troubleshoot -->
+      <nav class="ptabs" id="ptabs"><div id="seg-tab" class="tgroups">
+        <div class="tgroup tg-prep"><p class="tghead" id="tg-h-prep">Preparation</p><div class="seg">
+          <button data-v="find">Find it</button><button data-v="explore">Explore</button><button data-v="mag">Magnification</button><button data-v="how">How to use</button></div></div>
+        <div class="tgroup tg-lab"><p class="tghead" id="tg-h-lab">Lab</p><div class="seg">
+          <button data-v="slides">Prepared slides</button><button data-v="wet">Wet mount</button></div></div>
+        <div class="tgroup tg-fix"><p class="tghead" id="tg-h-fix">Troubleshoot</p><div class="seg">
+          <button data-v="fix">Fix-it challenges</button></div></div>
+      </div></nav>
       <div id="pbody" aria-live="polite" style="display:flex;flex-direction:column;gap:14px"></div>
     </aside>
   </main>
@@ -1469,6 +1481,11 @@ Object.assign(T.vi, { fix:"Xử lý sự cố", tTitle:"Thử thách xử lý s�
   tw_blur40:"Luôn chỉnh nét ở độ phóng đại thấp trước. Ở 40× thấu kính rất gần lam kính nên chỉ dùng ốc vi cấp.",
   tw_lost:"Nếu không tìm thấy mẫu vật, quay về độ phóng đại thấp, đưa mẫu vào giữa rồi mới chuyển lên.",
   tw_bright:"Tế bào trong suốt (như tế bào má) bị mất trong ánh sáng quá mạnh. Ít sáng hơn cho thấy nhiều chi tiết hơn." });
+
+// tab sections (v30)
+Object.assign(T.en, { grpPrep:"Preparation", grpLab:"Lab", fixBtn:"Fix-it challenges" });
+Object.assign(T.es, { grpPrep:"Preparación", grpLab:"Laboratorio", fixBtn:"Retos para arreglar" });
+Object.assign(T.vi, { grpPrep:"Chuẩn bị", grpLab:"Thực hành", fixBtn:"Thử thách sửa lỗi" });
 
 /* =====================================================================
    Microscope 3D Lab — the 3D MODEL (built with three.js, no photos)
@@ -3519,7 +3536,8 @@ function renderChrome(){
   $("t-hotspots").textContent = t("hotspots"); $("t-lang").textContent = t("lang"); $("t-spin").textContent = t("spin");
   $("btn-theme").textContent = isDark() ? t("light") : t("dark");
   $("seg-mode").children[0].textContent = t("practice"); $("seg-mode").children[1].textContent = t("test");
-  ["explore","find","mag","how","wet","slides","fix"].forEach((k, i) => $("seg-tab").children[i].textContent = t(k));
+  $("seg-tab").querySelectorAll("button[data-v]").forEach(b => b.textContent = t(b.dataset.v === "fix" ? "fixBtn" : b.dataset.v));
+  $("tg-h-prep").textContent = t("grpPrep"); $("tg-h-lab").textContent = t("grpLab"); $("tg-h-fix").textContent = t("fix");
   Micro.chrome.forEach(f => f());
   const vc = $("viewctl").querySelectorAll("button[data-act]");
   vc.forEach(b => { const k = { left:"left", right:"right", up:"up", down:"down", in:"zin", out:"zout", reset:"reset" }[b.dataset.act]; b.setAttribute("aria-label", t(k)); b.title = t(k); });
