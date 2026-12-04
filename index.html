@@ -282,6 +282,10 @@ body.prepmode .panel .speak{border-color:#e0b43a}
 .tool svg{width:46px;height:34px}
 .tool:hover{border-color:#0e7c86}
 .tool.used{opacity:.45}
+/* Wet mount practice: the tool to click next glows and bounces */
+.tool.nexttool{border-color:#e0a100;background:#fff4cc;box-shadow:0 0 0 4px rgba(246,196,69,.6);animation:nexttool 1.2s ease-in-out infinite}
+@keyframes nexttool{0%,100%{transform:translateY(0);box-shadow:0 0 0 3px rgba(246,196,69,.6)}50%{transform:translateY(-4px);box-shadow:0 0 0 8px rgba(246,196,69,.25)}}
+@media (prefers-reduced-motion: reduce){ .tool.nexttool{animation:none} }
 .tool.shake{animation:shake .4s}
 @keyframes shake{0%,100%{translate:0}25%{translate:-6px}50%{translate:6px}75%{translate:-3px}}
 @media (prefers-reduced-motion: reduce){ .tool.shake{animation:none} }
@@ -381,7 +385,7 @@ body.prepmode .panel .speak{border-color:#e0b43a}
 
     <aside class="panel" id="panel">
       <div class="ptabs" id="ptabs"><div class="seg" id="seg-tab">
-        <button data-v="explore">Explore</button><button data-v="find">Find it</button><button data-v="mag">Magnification</button><button data-v="how">How to use</button><button data-v="wet">Wet mount</button><button data-v="slides">Prepared slides</button>
+        <button data-v="explore">Explore</button><button data-v="find">Find it</button><button data-v="mag">Magnification</button><button data-v="how">How to use</button><button data-v="wet">Wet mount</button><button data-v="slides">Prepared slides</button><button data-v="fix">Troubleshoot</button>
       </div></div>
       <div id="pbody" aria-live="polite" style="display:flex;flex-direction:column;gap:14px"></div>
     </aside>
@@ -1152,7 +1156,7 @@ Object.assign(SPECIMENS, {
       bud:  P(40, ["Bud","A small new cell growing out of a yeast cell. This is budding, a kind of asexual reproduction."],
                   ["Yema","Una célula nueva y pequeña que crece de una célula de levadura. Esto es gemación, un tipo de reproducción asexual."],
                   ["Chồi","Một tế bào mới nhỏ mọc ra từ tế bào nấm men. Đây là nảy chồi, một kiểu sinh sản vô tính."]),
-      dead: P(40, ["Dead yeast cell (blue)","A dead cell cannot break down methylene blue, so it stays blue."],
+      dead: P(10, ["Dead yeast cell (blue)","A dead cell cannot break down methylene blue, so it stays blue."],
                   ["Célula de levadura muerta (azul)","Una célula muerta no puede deshacer el azul de metileno, así que queda azul."],
                   ["Tế bào nấm men chết (xanh)","Tế bào chết không phân giải được xanh methylene nên vẫn có màu xanh."]),
     },
@@ -1362,12 +1366,109 @@ Object.assign(SPECIMENS, {
     clue:{ en:"Round animal cells, many with chromosomes and spindles: a whitefish blastula.", es:"Células animales redondas, muchas con cromosomas y husos: blástula de pez blanco.", vi:"Tế bào động vật tròn, nhiều tế bào có nhiễm sắc thể và thoi: phôi nang cá trắng." },
   },
 });
-SPEC_IDS.length = 0; SPEC_IDS.push(...Object.keys(SPECIMENS));
+// Letter "e" is now a PREPARED slide (a dry mount: no water). Also two new dry-mount prepared slides.
+Object.assign(SPECIMENS.e, { kind:"prepared", color:0x222222,
+  name:{ en:"Letter “e” (dry mount)", es:"Letra “e” (montaje en seco)", vi:"Chữ “e” (tiêu bản khô)" },
+  steps:BOX({ en:"letter “e” (dry mount)", es:"letra “e” (montaje en seco)", vi:"chữ “e” (tiêu bản khô)" }) });
+Object.assign(SPECIMENS, {
+  thread: {
+    name:{ en:"Crossed threads (dry mount)", es:"Hilos cruzados (montaje en seco)", vi:"Sợi chỉ bắt chéo (tiêu bản khô)" },
+    kind:"prepared", color:0xc0392b, start:{ x:0, y:0 },
+    steps:BOX({ en:"crossed threads", es:"hilos cruzados", vi:"sợi chỉ bắt chéo" }),
+    parts:{
+      fiber: P(10, ["Fibers","Each thread is made of many thin fibers twisted together."],
+                   ["Fibras","Cada hilo está hecho de muchas fibras delgadas torcidas juntas."],
+                   ["Sợi nhỏ","Mỗi sợi chỉ được làm từ nhiều sợi nhỏ xoắn lại với nhau."]),
+      cross: P(4,  ["Where the threads cross","Three colored threads are stacked on top of each other. Focus up and down slowly: the thread that is sharp when the stage is HIGHEST is on the bottom."],
+                   ["Donde se cruzan los hilos","Tres hilos de colores están uno encima del otro. Enfoca despacio hacia arriba y abajo: el hilo que se ve nítido cuando la platina está MÁS ALTA es el de abajo."],
+                   ["Chỗ các sợi bắt chéo","Ba sợi chỉ màu nằm chồng lên nhau. Chỉnh nét từ từ lên xuống: sợi rõ nét khi bàn kính ở CAO NHẤT là sợi nằm dưới cùng."]),
+      depth: P(10, ["Depth of field","Only a thin layer is in focus at once, so you can't see all three threads sharp at the same time, especially at high power."],
+                   ["Profundidad de campo","Solo una capa delgada está enfocada a la vez, por eso no puedes ver los tres hilos nítidos al mismo tiempo, sobre todo con aumento alto."],
+                   ["Độ sâu trường ảnh","Mỗi lúc chỉ một lớp mỏng rõ nét, nên em không thể thấy cả ba sợi rõ cùng lúc, nhất là ở độ phóng đại cao."]),
+    },
+    clue:{ en:"Thick colored strands made of twisted fibers: threads.", es:"Hebras gruesas de colores hechas de fibras torcidas: hilos.", vi:"Những sợi màu dày làm từ các sợi nhỏ xoắn lại: sợi chỉ." },
+  },
+  dust: {
+    name:{ en:"Vacuum dust (dry mount)", es:"Polvo de aspiradora (montaje en seco)", vi:"Bụi máy hút bụi (tiêu bản khô)" },
+    kind:"prepared", color:0x8a7f70, start:{ x:0, y:0 },
+    steps:BOX({ en:"vacuum dust", es:"polvo de aspiradora", vi:"bụi máy hút bụi" }),
+    parts:{
+      fibers: P(4,  ["Clothing fibers","Colorful bits of thread from clothes, carpet and blankets. They make up a lot of house dust."],
+                    ["Fibras de ropa","Pedacitos de hilo de colores de la ropa, la alfombra y las cobijas. Forman gran parte del polvo de la casa."],
+                    ["Sợi vải","Những mẩu sợi màu từ quần áo, thảm và chăn. Chúng chiếm phần lớn bụi trong nhà."]),
+      hairs:  P(4,  ["Hair","Human or pet hair. Look for the scales on the outside at high power."],
+                    ["Pelo","Pelo humano o de mascota. Busca las escamas de afuera con aumento alto."],
+                    ["Tóc / lông","Tóc người hoặc lông thú cưng. Tìm các vảy ở mặt ngoài ở độ phóng đại cao."]),
+      skin:   P(10, ["Dead skin flakes","Thin, clear flakes of dead skin cells. People shed them all the time."],
+                    ["Escamas de piel muerta","Escamas delgadas y claras de células de piel muerta. Las personas las sueltan todo el tiempo."],
+                    ["Vảy da chết","Những vảy mỏng, trong suốt của tế bào da chết. Con người rụng chúng liên tục."]),
+      pollen: P(40, ["Pollen grains","Round, spiky grains from flowers that blow in from outside. They can cause allergies."],
+                    ["Granos de polen","Granos redondos con picos de las flores que entran desde afuera. Pueden causar alergias."],
+                    ["Hạt phấn hoa","Những hạt tròn có gai từ hoa bay vào từ bên ngoài. Chúng có thể gây dị ứng."]),
+      mite:   P(4,  ["Dust mite","A tiny animal related to spiders (8 legs). It eats dead skin flakes. Its waste can cause allergies."],
+                    ["Ácaro del polvo","Un animal diminuto pariente de las arañas (8 patas). Come escamas de piel muerta. Sus desechos pueden causar alergias."],
+                    ["Mạt bụi","Một con vật rất nhỏ họ hàng với nhện (8 chân). Nó ăn vảy da chết. Chất thải của nó có thể gây dị ứng."]),
+    },
+    clue:{ en:"A messy mix of colored fibers, hairs, clear flakes and a tiny 8-legged animal: vacuum dust.", es:"Una mezcla de fibras de colores, pelos, escamas claras y un animal diminuto de 8 patas: polvo de aspiradora.", vi:"Hỗn hợp sợi màu, tóc, vảy trong và một con vật nhỏ 8 chân: bụi máy hút bụi." },
+  },
+});
+// order: e, thread and dust go with the prepared slides (shown first)
+{ const order = ["e","thread","dust"]; const rest = Object.keys(SPECIMENS).filter(k => !order.includes(k)); SPEC_IDS.length = 0; SPEC_IDS.push(...order, ...rest); }
 
 // words for the new Prepared slides button
-Object.assign(T.en, { slides:"Prepared slides", pickPrepared:"Pick a prepared slide:", mitosisSwAnimal:"Mitosis stages" });
-Object.assign(T.es, { slides:"Portaobjetos preparados", pickPrepared:"Elige un portaobjetos preparado:", mitosisSwAnimal:"Etapas de la mitosis" });
-Object.assign(T.vi, { slides:"Tiêu bản làm sẵn", pickPrepared:"Chọn một tiêu bản làm sẵn:", mitosisSwAnimal:"Các kỳ nguyên phân" });
+Object.assign(T.en, { slides:"Prepared slides (dry mount)", pickPrepared:"Pick a prepared or dry-mount slide:", mitosisSwAnimal:"Mitosis stages" });
+Object.assign(T.es, { slides:"Portaobjetos preparados (montaje en seco)", pickPrepared:"Elige un portaobjetos preparado:", mitosisSwAnimal:"Etapas de la mitosis" });
+Object.assign(T.vi, { slides:"Tiêu bản làm sẵn (tiêu bản khô)", pickPrepared:"Chọn một tiêu bản làm sẵn:", mitosisSwAnimal:"Các kỳ nguyên phân" });
+
+// ---------- TROUBLESHOOT words ----------
+Object.assign(T.en, { fix:"Troubleshoot", tTitle:"Troubleshooting challenge {n}", tScore:"Fixed: {n}",
+  tAsk:"Something is wrong with this view. What is the problem?", tLook:"Look at the picture and the microscope. Then pick the problem.",
+  tNo:"Not that one. Look again: what do you see (or not see)?", tRight:"Yes! The problem: {p}.", tFixNow:"Now fix it", tNext:"Next challenge →",
+  tFixed:"Fixed! Nice troubleshooting.", tFlipOk:"Right! Nothing is wrong.", tBubBtn:"Lift the cover slip and lower it again at 45°",
+  tp_dark:"It is too dark", tp_bubbles:"There are air bubbles", tp_flip:"Nothing is wrong", tp_blur40:"It is blurry at high power", tp_lost:"The specimen is not in view", tp_bright:"It is too bright (washed out)",
+  tf_dark:"Check the power switch, then roll the light dimmer brighter or open the disc diaphragm.",
+  tf_bubbles:"Air bubbles have thick dark edges. Remake the cover slip: touch one edge at 45° and lower it slowly.",
+  tf_blur40:"Go back to low power (4×). Focus with the coarse knob, then the fine knob. Then turn back to 40× and use ONLY the fine knob.",
+  tf_lost:"Move the slide with the slide sliders until the specimen is in the middle, then focus. Tip: it is easier to find at 4×.",
+  tf_bright:"Roll the light dimmer down or turn the disc diaphragm to a smaller hole until you can see the cells clearly.",
+  tw_dark:"No light (or too little light) means you can't see the specimen. Turn it on and adjust the brightness.",
+  tw_bubbles:"Lowering the cover slip at 45° pushes the air out, so no bubbles get trapped.",
+  tw_flip:"The letter looks upside down and backwards because the lenses flip the image. That is normal!",
+  tw_blur40:"Always focus at low power first. At 40× the lens is very close to the slide, so only use the fine focus knob.",
+  tw_lost:"If you can't find your specimen, go back to low power, center it, and then switch up.",
+  tw_bright:"Clear cells (like cheek cells) disappear in too much light. Less light shows more detail." });
+Object.assign(T.es, { fix:"Resolver problemas", tTitle:"Reto de resolver problemas {n}", tScore:"Resueltos: {n}",
+  tAsk:"Algo está mal en esta vista. ¿Cuál es el problema?", tLook:"Mira la imagen y el microscopio. Luego elige el problema.",
+  tNo:"Ese no. Mira otra vez: ¿qué ves (o no ves)?", tRight:"¡Sí! El problema: {p}.", tFixNow:"Ahora arréglalo", tNext:"Siguiente reto →",
+  tFixed:"¡Arreglado! Muy bien.", tFlipOk:"¡Correcto! No hay nada mal.", tBubBtn:"Levanta el cubreobjetos y bájalo otra vez a 45°",
+  tp_dark:"Está muy oscuro", tp_bubbles:"Hay burbujas de aire", tp_flip:"No hay nada mal", tp_blur40:"Está borroso con aumento alto", tp_lost:"La muestra no se ve", tp_bright:"Está muy brillante (deslavado)",
+  tf_dark:"Revisa el interruptor y luego gira el regulador de luz para más brillo o abre el diafragma de disco.",
+  tf_bubbles:"Las burbujas de aire tienen bordes gruesos y oscuros. Vuelve a poner el cubreobjetos: toca con un borde a 45° y bájalo despacio.",
+  tf_blur40:"Regresa al aumento bajo (4×). Enfoca con la perilla gruesa y luego la fina. Después vuelve a 40× y usa SOLO la perilla fina.",
+  tf_lost:"Mueve el portaobjetos con los controles hasta que la muestra quede en el centro y luego enfoca. Consejo: es más fácil encontrarla con 4×.",
+  tf_bright:"Baja el regulador de luz o gira el diafragma de disco a un agujero más pequeño hasta que veas bien las células.",
+  tw_dark:"Sin luz (o con muy poca) no puedes ver la muestra. Enciéndela y ajusta el brillo.",
+  tw_bubbles:"Bajar el cubreobjetos a 45° saca el aire, así no quedan burbujas.",
+  tw_flip:"La letra se ve de cabeza y al revés porque los lentes voltean la imagen. ¡Es normal!",
+  tw_blur40:"Siempre enfoca primero con aumento bajo. Con 40× el lente está muy cerca del portaobjetos, así que usa solo la perilla fina.",
+  tw_lost:"Si no encuentras la muestra, regresa al aumento bajo, céntrala y luego cambia a más aumento.",
+  tw_bright:"Las células claras (como las de la mejilla) desaparecen con demasiada luz. Menos luz muestra más detalle." });
+Object.assign(T.vi, { fix:"Xử lý sự cố", tTitle:"Thử thách xử lý sự cố {n}", tScore:"Đã sửa: {n}",
+  tAsk:"Hình này có vấn đề. Vấn đề là gì?", tLook:"Nhìn hình và kính hiển vi. Rồi chọn vấn đề.",
+  tNo:"Không phải. Nhìn lại: em thấy (hoặc không thấy) gì?", tRight:"Đúng rồi! Vấn đề: {p}.", tFixNow:"Bây giờ hãy sửa", tNext:"Thử thách tiếp theo →",
+  tFixed:"Đã sửa xong! Giỏi lắm.", tFlipOk:"Đúng! Không có gì sai cả.", tBubBtn:"Nhấc lá kính lên và hạ lại ở góc 45°",
+  tp_dark:"Quá tối", tp_bubbles:"Có bọt khí", tp_flip:"Không có gì sai", tp_blur40:"Bị mờ ở độ phóng đại cao", tp_lost:"Không thấy mẫu vật", tp_bright:"Quá sáng (bị lóa)",
+  tf_dark:"Kiểm tra công tắc nguồn, rồi lăn núm chỉnh độ sáng cho sáng hơn hoặc mở đĩa chắn sáng.",
+  tf_bubbles:"Bọt khí có viền dày, sẫm màu. Đặt lại lá kính: chạm một cạnh ở góc 45° rồi hạ từ từ.",
+  tf_blur40:"Quay về độ phóng đại thấp (4×). Chỉnh bằng ốc vĩ cấp rồi ốc vi cấp. Sau đó xoay lại 40× và CHỈ dùng ốc vi cấp.",
+  tf_lost:"Di chuyển lam kính bằng các thanh trượt cho đến khi mẫu vật ở giữa, rồi chỉnh nét. Mẹo: ở 4× dễ tìm hơn.",
+  tf_bright:"Lăn núm chỉnh độ sáng xuống hoặc xoay đĩa chắn sáng sang lỗ nhỏ hơn cho đến khi thấy rõ tế bào.",
+  tw_dark:"Không có (hoặc quá ít) ánh sáng thì không thấy mẫu vật. Bật đèn và chỉnh độ sáng.",
+  tw_bubbles:"Hạ lá kính ở góc 45° sẽ đẩy không khí ra, nên không có bọt khí.",
+  tw_flip:"Chữ trông lộn ngược và ngược chiều vì thấu kính lật hình ảnh. Điều này là bình thường!",
+  tw_blur40:"Luôn chỉnh nét ở độ phóng đại thấp trước. Ở 40× thấu kính rất gần lam kính nên chỉ dùng ốc vi cấp.",
+  tw_lost:"Nếu không tìm thấy mẫu vật, quay về độ phóng đại thấp, đưa mẫu vào giữa rồi mới chuyển lên.",
+  tw_bright:"Tế bào trong suốt (như tế bào má) bị mất trong ánh sáng quá mạnh. Ít sáng hơn cho thấy nhiều chi tiết hơn." });
 
 /* =====================================================================
    Microscope 3D Lab — the 3D MODEL (built with three.js, no photos)
@@ -2389,12 +2490,14 @@ function sp(){ return SP2 || (SP2 = {
 
 // =================== YEAST (pattern; methylene blue: dead cells blue) ===================
 { const r = rng(203), S = .15, items = [];
-  scatter(r, 260, S, .0065).forEach(([x, y]) => { const dead = r() < .08, bud = !dead && r() < .25, a = r() * 6.3;
+  scatter(r, 260, S, .0065).forEach(([x, y]) => { const dead = r() < .16, bud = !dead && r() < .25, a = r() * 6.3;
     items.push({ k:dead ? "dead" : "cell", x, y, R:.005, a, bud, dead });
     if (bud) items.push({ k:"bud", x:x + Math.cos(a) * .0031, y:y + Math.sin(a) * .0031, R:.002, a, ax:0, ay:0, only:true }); });
   Spec.add("yeast", patternSpec({ S, ext:1, bg:"#eef0f2", items, paint(g, it, v){
     if (it.only){ ell(g, it.x, it.y, .0011, .0009, it.a, "rgba(235,238,240,.9)", "rgba(110,120,130,.9)", px(v, 1)); return; }
-    if (it.dead) stamp(g, sp().blueDead, it.x, it.y, .0024, .002);
+    // dead cell: solid dark blue (it can't break down the stain), outlined so it stands out at any power
+    if (it.dead){ ell(g, it.x, it.y, .0025, .0021, it.a, "rgba(25,55,170,.95)", "rgba(10,25,90,1)", Math.max(px(v, 1.2), .0003));
+                  if (v.power >= 40) ell(g, it.x - .0006, it.y - .0005, .0007, .0005, 0, "rgba(140,170,240,.6)"); }
     else ell(g, it.x, it.y, .0022, .0018, it.a, "rgba(240,242,244,.85)", "rgba(100,110,120,.85)", px(v, 1.2));
     if (v.power >= 40 && !it.dead) ell(g, it.x + .0005, it.y - .0003, .0006, .0006, 0, "rgba(160,170,180,.5)");   // vacuole
   } })); }
@@ -2686,6 +2789,66 @@ function sp(){ return SP2 || (SP2 = {
         ell(g, -.2, 0, .025, .025, 0, "rgba(200,40,40,.9)");                                                                                         // eye
         if (v.power >= 10){ g.strokeStyle = "rgba(110,80,60,.6)"; for (let k = 0; k < 5; k++){ g.beginPath(); g.moveTo(-.12 + k * .06, .09); g.lineTo(-.15 + k * .06, .16); g.stroke(); } }   // legs
       }
+      g.restore();
+    } })); }
+
+// =================== CROSSED THREADS (3 colors stacked: depth of field) ===================
+// Each thread sits at a different height. Its sharpness depends on how far the focus is from ITS height,
+// so students focus up and down to see which is on top. (W = threads read M.S.state.stageH via Spec.focus.)
+{ const r = rng(213), TH = [
+    // z = how far the stage must go UP (from normal focus) to make that thread sharp.
+    // The stage has to rise the most to reach the BOTTOM thread, so bottom = biggest z. Drawn bottom first.
+    { c:[190, 40, 40], a:.15, z:.06, k:"fiber" },     // red: bottom
+    { c:[40, 80, 180], a:1.25, z:0, k:"fiber" },      // blue: middle
+    { c:[220, 180, 30], a:2.3, z:-.06, k:"fiber" } ]; // yellow: top
+  TH.forEach(th => { th.f = Array.from({ length:26 }, () => [(r() - .5) * .2, r() * 6.3, .0015 + r() * .003]); });
+  const items = [{ k:"cross", k2:["depth"], x:0, y:0, R:9 }, { k:"fiber", x:.12, y:.04, R:9 }];
+  Spec.add("thread", itemSpec({ ext:1.2, bg:"#f3f1ec", items,
+    anchorOf(part, v){ return part === "fiber" ? { x:v.px + .05, y:v.py + .02 } : null; },
+    paint(g, it, v){
+      if (it.k !== "cross") return;
+      const fz = (Spec.focus ? Spec.focus() : .62) - .62;          // how far the focus is from the middle thread
+      TH.forEach(th => {
+        const off = Math.abs(fz - th.z), blur = Math.min(10, off * { 4:20, 10:60, 40:220 }[v.power] || 0);
+        g.save(); if (blur > .3) g.filter = `blur(${blur.toFixed(1)}px)`;
+        g.rotate(th.a);
+        g.fillStyle = `rgba(${th.c.join(",")},.75)`; g.fillRect(-3, -.09, 6, .18);   // the thread (~0.18 mm thick)
+        if (v.power >= 10){ g.lineWidth = Math.max(px(v, 1.2), .003);                 // twisted fibers
+          for (const [y0, ph, w] of th.f){ g.strokeStyle = `rgba(${th.c.map(c => Math.max(0, c - 60)).join(",")},.6)`; g.beginPath();
+            for (let x = v.x0 - 1; x <= v.x1 + 1; x += .02){ const y = y0 + Math.sin(x * 14 + ph) * .03; x === v.x0 - 1 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); } }
+        g.restore();
+      });
+    } })); }
+
+// =================== VACUUM DUST (fibers, hair, skin flakes, pollen, a dust mite) ===================
+{ const r = rng(214), items = [], COLS = ["#c0392b","#2e86c1","#8e44ad","#27ae60","#f39c12","#34495e","#e84393"];
+  for (let i = 0; i < 60; i++) items.push({ k:"fibers", x:(r() - .5) * 2.4, y:(r() - .5) * 2.4, R:.6, a:r() * 6.3, l:.3 + r() * .6, c:COLS[i % COLS.length], w:.008 + r() * .01, bend:(r() - .5) * .3 });
+  for (let i = 0; i < 10; i++) items.push({ k:"hairs", x:(r() - .5) * 2.2, y:(r() - .5) * 2.2, R:.9, a:r() * 6.3, l:.8 + r() * .6, c:r() < .5 ? "#4a3020" : "#b08850", w:.03 + r() * .03, bend:(r() - .5) * .2 });
+  for (let i = 0; i < 90; i++){ const pts = Array.from({ length:7 }, (_, k) => { const a = k / 7 * 6.3; return [Math.cos(a) * (.02 + r() * .02), Math.sin(a) * (.02 + r() * .02)]; });
+    items.push({ k:"skin", x:(r() - .5) * 2.4, y:(r() - .5) * 2.4, R:.05, pts }); }
+  for (let i = 0; i < 60; i++) items.push({ k:"pollen", x:(r() - .5) * 2.2, y:(r() - .5) * 2.2, R:.03, s:.012 + r() * .01, sp:r() < .6 });
+  items.push({ k:"mite", x:.05, y:-.04, R:.3, a:.6 });
+  items.push({ k:"pollen", x:-.03, y:.03, R:.03, s:.018, sp:true });
+  items.push({ k:"skin", x:.04, y:.05, R:.05, pts:Array.from({ length:7 }, (_, k) => { const a = k / 7 * 6.3; return [Math.cos(a) * .035, Math.sin(a) * .03]; }) });
+  const curve = (g, it) => { g.beginPath(); g.moveTo(-it.l / 2, 0); g.quadraticCurveTo(0, it.bend * it.l, it.l / 2, 0); };
+  Spec.add("dust", itemSpec({ ext:1.2, bg:"#f2efe8", items,
+    pos:(it, t, part) => (part === "fibers" || part === "hairs") ? { x:it.x + Math.cos(it.a) * it.l * .2, y:it.y + Math.sin(it.a) * it.l * .2 } : it,
+    paint(g, it, v){
+      const lw = px(v, 1);
+      g.save(); g.translate(it.x, it.y);
+      if (it.k === "fibers" || it.k === "hairs"){ g.rotate(it.a); g.lineCap = "round"; curve(g, it);
+        g.strokeStyle = it.c; g.globalAlpha = it.k === "hairs" ? .85 : .8; g.lineWidth = Math.max(it.w, lw * 1.5); g.stroke();
+        if (it.k === "hairs" && v.power >= 10){ g.globalAlpha = .5; g.strokeStyle = "#2a1a10"; g.lineWidth = it.w * .25; curve(g, it); g.stroke(); } }   // medulla
+      else if (it.k === "skin"){ g.beginPath(); it.pts.forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath();
+        g.fillStyle = "rgba(235,225,210,.55)"; g.fill(); g.strokeStyle = "rgba(150,130,110,.6)"; g.lineWidth = lw; g.stroke(); }
+      else if (it.k === "pollen"){ stamp(g, sp().gold, 0, 0, it.s);
+        if (it.sp && v.power >= 40){ g.strokeStyle = "rgba(140,100,30,.8)"; g.lineWidth = lw; for (let k = 0; k < 14; k++){ const a = k / 14 * 6.3; g.beginPath(); g.moveTo(Math.cos(a) * it.s * .9, Math.sin(a) * it.s * .9); g.lineTo(Math.cos(a) * it.s * 1.25, Math.sin(a) * it.s * 1.25); g.stroke(); } } }
+      else {   // dust mite: oval body, 8 legs (~0.3 mm)
+        g.rotate(it.a); g.strokeStyle = "rgba(150,120,90,.85)"; g.lineWidth = Math.max(lw * 1.5, .006); g.lineCap = "round";
+        for (let k = 0; k < 4; k++) for (const sd of [-1, 1]){ const x = -.06 + k * .045; g.beginPath(); g.moveTo(x, sd * .05); g.quadraticCurveTo(x + .02, sd * .11, x + (k < 2 ? -.03 : .04), sd * .14); g.stroke(); }
+        ell(g, 0, 0, .12, .075, 0, "rgba(225,205,175,.85)", "rgba(140,110,80,.9)", lw * 1.5);
+        ell(g, .12, 0, .03, .025, 0, "rgba(200,170,130,.9)");                      // mouthparts
+        if (v.power >= 10){ g.strokeStyle = "rgba(160,130,100,.45)"; g.lineWidth = lw; for (let k = -3; k <= 3; k++){ g.beginPath(); g.moveTo(-.09, k * .016); g.quadraticCurveTo(0, k * .02 + .01, .09, k * .016); g.stroke(); } } }   // body folds
       g.restore();
     } })); }
 
@@ -3302,7 +3465,7 @@ function renderPanel(){
   let html = "";
   if (app.prep && Micro.prep) html = Micro.prep.render();
   else if (testing()) html = renderTest();
-  else if ((app.tab === "wet" || app.tab === "slides") && Micro.wet) html = Micro.wet.render();
+  else if ((app.tab === "wet" || app.tab === "slides" || app.tab === "fix") && Micro.wet) html = Micro.wet.render();
   else if (app.tab === "explore") html = renderExplore();
   else if (app.tab === "find") html = renderFind();
   else if (app.tab === "mag") html = renderMag();
@@ -3356,7 +3519,7 @@ function renderChrome(){
   $("t-hotspots").textContent = t("hotspots"); $("t-lang").textContent = t("lang"); $("t-spin").textContent = t("spin");
   $("btn-theme").textContent = isDark() ? t("light") : t("dark");
   $("seg-mode").children[0].textContent = t("practice"); $("seg-mode").children[1].textContent = t("test");
-  ["explore","find","mag","how","wet","slides"].forEach((k, i) => $("seg-tab").children[i].textContent = t(k));
+  ["explore","find","mag","how","wet","slides","fix"].forEach((k, i) => $("seg-tab").children[i].textContent = t(k));
   Micro.chrome.forEach(f => f());
   const vc = $("viewctl").querySelectorAll("button[data-act]");
   vc.forEach(b => { const k = { left:"left", right:"right", up:"up", down:"down", in:"zin", out:"zout", reset:"reset" }[b.dataset.act]; b.setAttribute("aria-label", t(k)); b.title = t(k); });
@@ -3481,7 +3644,8 @@ const MAX40 = .8;                                  // at 40× the stage can't go
 
 const W = { spec:null, stage:"pick", step:0, coverAsk:false, bubbles:false, msg:null, hint:false,
             mount:0, px:0, py:0, time:0, part:null, mitosis:false, crash:false, coarseWarn:false };
-M.wet = { render, state:W };
+Spec.focus = () => M.S ? M.S.state.stageH : .62;   // the crossed-threads slide blurs each thread by its own height
+M.wet = { render, state:W, startTrouble:id => startTrouble(id) };
 
 // ---------- overlays on top of the 3D view ----------
 function setOverlay(which){
@@ -3493,14 +3657,17 @@ function setOverlay(which){
   if (which === "eye") sizeEye();
 }
 // Two tabs use this section: "wet" (wet mounts) and "slides" (prepared slides)
-const isSlideTab = tab => tab === "wet" || tab === "slides";
+const isSlideTab = tab => tab === "wet" || tab === "slides" || tab === "fix";
 const kindFor = tab => tab === "slides" ? "prepared" : "wet";
 M.tabs.push(tab => {
+  if (tab !== "fix" && W.trouble){ W.trouble = null; W.tbub = false; W.stage = "pick"; W.spec = null; }   // leaving Troubleshoot
   if (!isSlideTab(tab)){ setOverlay(null); return; }
+  if (tab === "fix"){ if (!W.trouble) startTrouble(); else setOverlay("eye"); return; }
   if (W.spec && SPECIMENS[W.spec].kind !== kindFor(tab)){ W.stage = "pick"; W.spec = null; if (M.S) M.S.state.slide = false; }
   restore();
 });
 function restore(){
+  if (app.tab === "fix"){ if (W.trouble) setOverlay("eye"); return; }
   const tray = W.stage === "pick" || !W.spec;
   setOverlay(tray || W.stage === "prep" || W.stage === "ready" ? "bench" : W.stage === "view" ? "eye" : null);
   if (tray) drawTray(); else if (W.stage === "prep" || W.stage === "ready") drawBench();
@@ -3582,15 +3749,21 @@ function slideSVG(){
   }
   if (!done.has("slide")) return wrap('<text x="150" y="60" font-size="14" text-anchor="middle" fill="#506671" font-family="Arial">?</text>');
   g += '<rect x="10" y="15" width="280" height="80" rx="3" fill="#e3f3f8" stroke="#7fb3c2" stroke-width="2"/><rect x="10" y="15" width="46" height="80" fill="#f5f7f8" stroke="#7fb3c2" stroke-width="2"/>';
-  const drop = done.has("water") || done.has("culture");
+  const drop = done.has("water") || done.has("culture") || done.has("yeast") || done.has("pondwater");   // every way a drop gets on the slide
   if (drop){
-    const fill = done.has("blue") ? "rgba(60,95,205,.55)" : done.has("iodine") ? "rgba(200,140,40,.5)" : done.has("culture") ? "rgba(170,190,150,.55)" : "rgba(140,190,230,.5)";
+    const fill = done.has("blue") ? "rgba(60,95,205,.55)" : done.has("iodine") ? "rgba(200,140,40,.5)" : done.has("culture") || done.has("pondwater") ? "rgba(170,190,150,.55)" : done.has("yeast") ? "rgba(225,205,150,.6)" : "rgba(140,190,230,.5)";
     const r = done.has("methyl") || done.has("blue") || done.has("iodine") ? 1.15 : 1;
     g += `<ellipse cx="160" cy="55" rx="${36 * r}" ry="${25 * r}" fill="${fill}" stroke="rgba(70,120,160,.6)"/>`;
   }
   if (done.has("eletter")) g += '<rect x="149" y="44" width="22" height="22" fill="#f1ece0" opacity=".9"/><text x="160" y="61" font-size="18" text-anchor="middle" font-family="Georgia" font-weight="bold" fill="#222">e</text>';
   if (done.has("onionskin")) g += '<path d="M130 50l18-9 30 3 14 12-6 16-26 6-26-6z" fill="rgba(240,225,190,.75)" stroke="rgba(170,140,80,.8)"/>';
   if (done.has("iodine") && drop) g += '<ellipse cx="160" cy="55" rx="40" ry="28" fill="rgba(190,120,20,.35)"/>';
+  // what each new sample looks like on the slide (so students SEE their wet mount being built)
+  if (done.has("yeast")) for (let i = 0; i < 16; i++) g += `<circle cx="${136 + (i * 37) % 48}" cy="${42 + (i * 23) % 26}" r="1.4" fill="#a08850"/>`;
+  if (done.has("pondwater")) g += '<path d="M138 50q12 -8 24 0t24 0" fill="none" stroke="#3f8a2e" stroke-width="2"/>' + [0,1,2,3,4,5].map(i => `<circle cx="${142 + i * 7}" cy="${60 + (i % 2) * 6}" r="1.5" fill="#556b3f"/>`).join("");
+  if (done.has("potato")) for (let i = 0; i < 18; i++) g += `<ellipse cx="${136 + (i * 31) % 48}" cy="${42 + (i * 19) % 26}" rx="2.2" ry="1.6" fill="${done.has("iodine") ? "#2b2f52" : "rgba(250,245,230,.9)"}"/>`;
+  if (done.has("redonion")) g += '<path d="M130 50l18-9 30 3 14 12-6 16-26 6-26-6z" fill="rgba(170,60,120,.7)" stroke="rgba(120,30,80,.8)"/>';
+  if (done.has("hair")) g += '<path d="M126 66C144 44 168 70 194 46" fill="none" stroke="#4a3020" stroke-width="2.2"/>';
   if (done.has("leaf")) g += '<path d="M132 62C142 44 176 42 190 46 182 62 160 70 132 62z" fill="#4c9a3e" opacity=".9"/>';
   if (done.has("culture")) for (let i = 0; i < 9; i++) g += `<circle cx="${140 + (i * 37) % 40}" cy="${45 + (i * 23) % 22}" r="1.3" fill="#556b3f"/>`;
   if (done.has("toothpick")) for (let i = 0; i < 14; i++) g += `<circle cx="${138 + (i * 29) % 44}" cy="${42 + (i * 17) % 26}" r="1.8" fill="rgba(255,255,255,.8)"/>`;
@@ -3642,7 +3815,7 @@ function drawBench(){
   const used = new Set(s.steps.slice(0, W.step).map(x => x.tool));
   const top = W.anim ? coverAnimHTML(W.anim) : W.coverAsk ? coverChoiceHTML() : slideSVG();
   $("bench").innerHTML = `<div class="slidebox">${top}</div>
-    <div class="tools" ${W.anim || W.coverAsk ? "hidden" : ""}>${TOOL_IDS.filter(id => id !== "box").map(id => `<button class="tool ${used.has(id) ? "used" : ""}" data-tool="${id}" type="button"><svg viewBox="0 0 46 34" aria-hidden="true">${ICON[id]}</svg>${esc(L(TOOLS[id]))}</button>`).join("")}</div>`;
+    <div class="tools" ${W.anim || W.coverAsk ? "hidden" : ""}>${TOOL_IDS.filter(id => id !== "box" && id !== "eletter").map(id => `<button class="tool ${used.has(id) ? "used" : ""} ${W.stage === "prep" && !W.coverAsk && !W.bubbles && s.steps[W.step] && s.steps[W.step].tool === id ? "nexttool" : ""}" data-tool="${id}" type="button"><svg viewBox="0 0 46 34" aria-hidden="true">${ICON[id]}</svg>${esc(L(TOOLS[id]))}</button>`).join("")}</div>`;
 }
 $("bench").addEventListener("click", e => {
   const sc = e.target.closest(".slidecard"); if (sc){ choose(sc.dataset.wspec); return; }
@@ -3707,10 +3880,11 @@ new ResizeObserver(() => { if (app.overlay === "eye") sizeEye(); }).observe($("e
 const power = () => OBJ[M.S ? M.S.state.obj : 0].power;
 function blurPx(){
   if (!M.S) return 0;
-  const d = Math.abs(M.S.state.stageH - BEST), dof = DOF[power()];
+  // crossed threads: the three threads sit at different heights, so "in focus" = close to ANY of them
+  const d = W.spec === "thread" ? Math.min(...[-.06, 0, .06].map(z => Math.abs(M.S.state.stageH - BEST - z))) : Math.abs(M.S.state.stageH - BEST), dof = DOF[power()];
   return d < dof * .5 ? 0 : Math.min(16, (d - dof * .5) / dof * 3.2) * size / 700;
 }
-function brightness(){ if (!M.S) return 1; return (.7 + .3 * (M.S.holeSizes[M.S.state.disc] / .55)) * (.35 + .75 * M.S.state.bright); }   // diaphragm × dimmer (a little over 1 = extra bright)
+function brightness(){ if (!M.S) return 1; const x = (.7 + .3 * (M.S.holeSizes[M.S.state.disc] / .55)) * (.35 + .75 * M.S.state.bright); return x > 1 ? 1 + (x - 1) * 5 : x; }   // diaphragm × dimmer; over 1 = washed out (too bright)   // diaphragm × dimmer (a little over 1 = extra bright)
 // Still pictures for TEST PREP use the same eyepiece window
 let still = null;
 M.wet.showImage = o => { still = o; setOverlay("eye"); $("eyebox").classList.remove("live"); dirty = true; };
@@ -3728,6 +3902,12 @@ function paint(){
   if (!W.spec) return;
   // The picture is drawn SHARP. Focus blur and brightness are CSS filters (see setLook), so turning a knob never redraws it.
   lastV = Spec.draw(g, size, { id:W.spec, power:power(), px:W.px, py:W.py, time:W.time, blur:0, bright:1, light:!M.S || M.S.state.light, clip:false, vignette:false });
+  if (W.tbub && (!M.S || M.S.state.light)){   // trapped air bubbles: round, clear, with thick dark edges
+    [[.32,.38,.13],[.66,.58,.09],[.45,.72,.06],[.72,.28,.05]].forEach(([x, y, r]) => {
+      g.beginPath(); g.arc(x * size, y * size, r * size, 0, 7); g.fillStyle = "rgba(245,248,250,.55)"; g.fill();
+      g.lineWidth = r * size * .16; g.strokeStyle = "rgba(25,30,35,.85)"; g.stroke();
+      g.beginPath(); g.arc(x * size - r * size * .3, y * size - r * size * .3, r * size * .18, 0, 7); g.fillStyle = "rgba(255,255,255,.8)"; g.fill(); });
+  }
   placePins();
 }
 // Dots on cell parts (they follow the parts as things move)
@@ -3793,7 +3973,7 @@ M.frames.push((now, dt) => {
   if (app.overlay !== "eye") return;
   placeLines();
   if (!still) W.time += dt;
-  const key = [W.spec, power(), M.S && M.S.state.light, W.px.toFixed(4), W.py.toFixed(4), app.labels, app.dots, W.part, W.mitosis, size, still && still.key].join("|");
+  const key = [W.spec === "thread" && M.S ? M.S.state.stageH.toFixed(3) : 0, W.tbub, W.spec, power(), M.S && M.S.state.light, W.px.toFixed(4), W.py.toFixed(4), app.labels, app.dots, W.part, W.mitosis, size, still && still.key].join("|");
   if (dirty || key !== paint.key || (!still && Spec.animated(W.spec, power()))){ paint.key = key; dirty = false; paint(); }
   setLook();
 });
@@ -3855,9 +4035,11 @@ function render(){
   const info = W.part && (s.parts[W.part] || (s.stages && s.stages[W.part]));
   const infoHTML = info ? `<div><p class="eyebrow">${esc(t("explore"))}</p><h2 class="big">${esc(L(info)[0])}</h2><p style="margin-top:6px">${esc(L(info)[1])}</p><div class="row" style="margin-top:6px">${M.sayBtn(L(info)[0] + ". " + L(info)[1])}</div></div>`
     : `<p class="small">${esc(parts.length ? t("partsHere") : "")} ${esc(more ? t("morePower", { p:nextP + "×" }) : "")}</p>`;
-  return `<div><p class="eyebrow">${esc(t(app.tab === "slides" ? "slides" : "wet"))}</p><h2>${esc(t("viewing", { s:sName(W.spec), p:(p * 10) + "×" }))}</h2></div>
-    <div id="w-status">${status}</div>
-    <div id="w-snapwrap">${snapHTML()}</div>
+  const tr = W.trouble;
+  return `${tr ? troubleHTML() : `<div><p class="eyebrow">${esc(t(app.tab === "slides" ? "slides" : "wet"))}</p><h2>${esc(t("viewing", { s:sName(W.spec), p:(p * 10) + "×" }))}</h2></div>`}
+    <div id="w-status" ${tr && tr.step === "diagnose" ? "hidden" : ""}>${status}</div>
+    ${tr ? `<div class="row"><button class="btn ghost" data-wlight="1">${esc(st.light ? t("lightOff") : t("lightOn"))}</button><button class="btn ghost" data-wdisc="1">${esc(t("discNext"))}</button><span class="small">${esc(t("hole", { n:st.disc + 1 }))}</span></div>`
+         : `<div id="w-snapwrap">${snapHTML()}</div>`}
     <div><p class="small">${esc(t("pickObj"))}</p>${objRow()}</div>
     <div class="sliders">
       <label class="sl" for="w-coarse"><span><b>${esc(PARTS.coarse[app.lang][0])}</b> <small>${esc(t("only4"))}</small></span>
@@ -3874,7 +4056,7 @@ function render(){
     <p class="small">${esc(t("moveNote"))}</p>
     ${s.stages ? `<label class="switch"><input type="checkbox" id="w-mitosis" ${W.mitosis ? "checked" : ""} ${p < 40 ? "disabled" : ""}><span>${esc(t("mitosisSw"))}${p < 40 ? " (40×)" : ""}</span></label>` : ""}
     ${infoHTML}
-    <div class="row"><button class="btn ghost" data-wback3d="1">${esc(t("back3d"))}</button></div>${back}`;
+    ${tr ? "" : `<div class="row"><button class="btn ghost" data-wback3d="1">${esc(t("back3d"))}</button></div>${back}`}`;
 }
 function statusHTML(){
   const st = M.S ? M.S.state : { light:true }, b = blurPx();
@@ -3974,6 +4156,80 @@ document.getElementById("pbody").addEventListener("input", e => {
   if (e.target.id === "snap-lab") app.snapLabels = e.target.checked;
 });
 
+// =====================================================================
+//  TROUBLESHOOT: the slide starts with a real-lab problem. Students (1) diagnose it, then (2) fix it
+//  with the real controls. "Upside down e" is a trick: nothing is wrong, microscopes flip the image.
+// =====================================================================
+const PROBLEMS = {
+  dark:  { spec:"elodea" },
+  bubbles:{ spec:"cheek" },
+  flip:  { spec:"e" },
+  blur40:{ spec:"onionskin" },
+  lost:  { spec:"elodea" },
+  bright:{ spec:"cheek" },
+};
+const PROB_IDS = Object.keys(PROBLEMS);
+W.tscore = 0; W.tcount = 0; W.tlast = null;
+function startTrouble(force){
+  const pool = PROB_IDS.filter(x => x !== W.tlast), id = force || pool[Math.floor(Math.random() * pool.length)];
+  W.tlast = id; W.tcount++;
+  const sp = PROBLEMS[id].spec, s = SPECIMENS[sp];
+  Object.assign(W, { spec:sp, stage:"view", px:s.start.x, py:s.start.y, part:null, snap:null, coarseWarn:false, crash:false, tbub:false, mitosis:false });
+  W.trouble = { id, step:"diagnose", picked:null, choices:M.shuffle([id, ...M.shuffle(PROB_IDS.filter(x => x !== id)).slice(0, 3)]), seen4:false };
+  if (M.S){
+    const st = M.S.state; Object.assign(st, { slide:true, light:true, bright:.8, disc:2, stageH:BEST }); M.S.setObjective(0);
+    M.S.sample.material.color.setHex(s.color);
+    if (id === "dark"){ if (Math.random() < .5) st.light = false; else { st.bright = 0; st.disc = 0; } }
+    if (id === "bright"){ st.bright = 1; st.disc = 4; M.S.setObjective(1); }
+    if (id === "bubbles") W.tbub = true;
+    if (id === "blur40"){ M.S.setObjective(2); st.stageH = .5; }
+    if (id === "lost"){ M.S.setObjective(1); W.py = 1.6; }
+    if (id === "flip") M.S.setObjective(0);
+  }
+  W.coarse = M.S ? M.S.state.stageH : BEST; W.fine = .5; syncSlide();
+  setOverlay("eye"); M.lookAt(EYE_VIEW); M.renderPanel();
+}
+// Is the problem fixed? (checked every frame while fixing)
+function troubleFixed(){
+  const T = W.trouble, st = M.S ? M.S.state : null; if (!T || !st) return false;
+  const sharp = blurPx() <= .4, br = brightness();
+  if (T.id === "dark") return st.light && br >= .6;
+  if (T.id === "bright") return st.light && br <= 1.02;
+  if (T.id === "bubbles") return !W.tbub;
+  if (T.id === "blur40") return T.seen4 && power() === 40 && sharp && st.light;
+  if (T.id === "lost") return Math.abs(W.py) < .45 && Math.abs(W.px) < 2.5 && sharp && st.light;
+  return true;
+}
+M.frames.push(() => {
+  const T = W.trouble; if (!T || app.tab !== "fix" || T.step !== "fix") return;
+  if (power() === 4 && blurPx() <= .4 && M.S.state.light) T.seen4 = true;
+  if (troubleFixed()){ T.step = "done"; W.tscore++; M.confetti(80); M.renderPanel(); }
+});
+function troubleHTML(){
+  const T = W.trouble, L2 = k => t("tp_" + k);
+  const head = `<div class="banner-prep" style="background:var(--accent-soft);border-color:var(--accent);color:var(--ink)"><b>${esc(t("tTitle", { n:W.tcount }))}</b><span>${esc(t("tScore", { n:W.tscore }))}</span></div>`;
+  if (T.step === "diagnose"){
+    const fb = T.picked && T.picked !== T.id ? `<p class="fb bad">${esc(t("tNo"))}</p>` : "";
+    return `${head}<div><h2>${esc(t("tAsk"))}</h2><p class="small">${esc(t("tLook"))}</p></div>
+      <div class="choices">${T.choices.map(k => `<button data-tpick="${k}" class="${T.picked === k ? "wrong" : ""}">${esc(L2(k))}</button>`).join("")}</div>${fb}
+      <div class="row">${M.sayBtn(t("tAsk") + " " + T.choices.map(L2).join(". "))}</div>`;
+  }
+  if (T.step === "fix"){
+    return `${head}<p class="fb ok">${esc(t("tRight", { p:L2(T.id) }))}</p>
+      <div><p class="eyebrow">${esc(t("tFixNow"))}</p><p style="margin-top:4px;font-weight:700">${esc(t("tf_" + T.id))}</p></div>
+      ${T.id === "bubbles" ? `<div class="row"><button class="btn" data-tfixbub="1">${esc(t("tBubBtn"))}</button></div>` : ""}`;
+  }
+  return `<button class="nextbig" data-tnext="1">${esc(t("tNext"))}</button>${head}
+    <p class="fb ok">${esc(T.id === "flip" ? t("tFlipOk") : t("tFixed"))}</p><p>${esc(t("tw_" + T.id))}</p>`;
+}
+function troublePick(k){
+  const T = W.trouble; if (!T || T.step !== "diagnose") return;
+  if (k !== T.id){ T.picked = k; M.renderPanel(); return; }
+  T.step = T.id === "flip" ? "done" : "fix";
+  if (T.id === "flip"){ W.tscore++; M.confetti(80); }
+  M.renderPanel();
+}
+
 // all wet-mount buttons in the side panel
 M.clicks.push(b => {
   const d = b.dataset;
@@ -3995,6 +4251,9 @@ M.clicks.push(b => {
   if (d.wdisc){ M.S.state.disc = (M.S.state.disc + 1) % 5; M.renderPanel(); return true; }
   if (d.wmove){ const step = Spec.fovOf(power()) * .12, m = { left:[step, 0], right:[-step, 0], up:[0, step], down:[0, -step] }[d.wmove]; pan(m[0], m[1]); return true; }
   if (d.wsnap){ copySnap(); return true; }
+  if (d.tpick){ troublePick(d.tpick); return true; }
+  if (d.tfixbub){ W.tbub = false; dirty = true; return true; }
+  if (d.tnext){ startTrouble(); return true; }
   if (d.wback3d){ W.stage = "mount"; W.mount = 3; if (M.S){ M.S.slideShift = { x:0, z:0 }; } setOverlay(null); M.lookAt(M.VIEWS.stage); M.renderPanel(); return true; }
   return false;
 });
@@ -4018,6 +4277,7 @@ M.chrome.push(() => {
   if (app.prep) return;
   if (still) still = null;
   if (M.testing() || !isSlideTab(app.tab)){ if (app.overlay) setOverlay(null); return; }
+  if (app.tab === "fix"){ if (app.overlay !== "eye" && W.trouble) setOverlay("eye"); return; }
   const need = (W.stage === "pick" || !W.spec) || W.stage === "prep" || W.stage === "ready" ? "bench" : W.stage === "view" ? "eye" : null;
   if (need !== app.overlay) restore(); else if (app.overlay === "eye") sizeEye();
 });
@@ -4087,7 +4347,7 @@ function partImg(id, part){
 }
 function makeRound(){
   const rec = [];
-  M.shuffle(["e","elodea","onionskin","para","cheek"]).slice(0, 2).forEach(spec => rec.push({ type:"order", spec, i:1 + Math.floor(Math.random() * (SPECIMENS[spec].steps.length - 1)) }));
+  M.shuffle(["elodea","onionskin","para","cheek","potato","yeast"]).slice(0, 2).forEach(spec => rec.push({ type:"order", spec, i:1 + Math.floor(Math.random() * (SPECIMENS[spec].steps.length - 1)) }));
   rec.push({ type:pick(["bubbleWhy","bubbleSee"]) });
   M.shuffle(["stainCheek","stainOnion","stainWhy","methyl","noWater","noStain"]).slice(0, 2).forEach(type => rec.push({ type }));
   M.shuffle(SPEC_IDS).slice(0, 2).forEach(spec => rec.push({ type:"which", spec, img:specImg(spec) }));
